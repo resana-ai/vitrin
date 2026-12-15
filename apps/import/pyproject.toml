@@ -1,0 +1,18 @@
+[project]
+name = "vitrin-import"
+version = "0.0.0"
+description = "Vitrin parsers that turn CV text and LinkedIn exports into proposed facts"
+requires-python = ">=3.12"
+dependencies = [
+  "vitrin-ai",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vitrin_import"]
+
+[tool.uv.sources]
+vitrin-ai = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
