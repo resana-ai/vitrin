@@ -1,0 +1,18 @@
+[project]
+name = "py-common"
+version = "0.0.0"
+description = "Shared primitives, DB models, outbox, and contracts for Vitrin"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.121.0",
+  "pydantic>=2.10.0",
+  "sqlalchemy[asyncio]>=2.0.36",
+  "asyncpg>=0.30.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/py_common"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
