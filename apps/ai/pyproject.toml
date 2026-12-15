@@ -1,0 +1,15 @@
+[project]
+name = "vitrin-ai"
+version = "0.0.0"
+description = "Vitrin AI pipelines: scoring, Fact-Lock rewriting, tailoring and translation"
+requires-python = ">=3.12"
+dependencies = [
+  "pydantic>=2.10.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vitrin_ai"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
