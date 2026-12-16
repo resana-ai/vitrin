@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://core.resana.ai/contracts/events/core.user.deleted.json",
+  "title": "core.user.deleted",
+  "description": "Core erased an account. Every product must act on it.",
+  "allOf": [
+    {
+      "$ref": "platform-event.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "core.user.deleted"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "user_id",
+        "org_ids",
+        "requested_at",
+        "erased_at"
+      ],
+      "properties": {
+        "user_id": {
+          "type": "string"
+        },
+        "org_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "requested_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "erased_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "id": "evt_06H5K1A801RB90DSME1XB37MHC",
+      "data": {
+        "org_ids": [
+          "org_06H5K1A21DSNK2FX40G7PC6N34"
+        ],
+        "user_id": "usr_06H5K1A305R93EQXYVPFA7ME8R",
+        "erased_at": "2026-12-12T06:42:16.532877+00:00",
+        "requested_at": "2026-12-09T06:37:16.517495+00:00"
+      },
+      "time": "2026-12-09T06:37:16.672441Z",
+      "type": "core.user.deleted",
+      "source": "resana/core",
+      "subject": "usr_06H5K1A305R93EQXYVPFA7ME8R",
+      "specversion": "1.0",
+      "datacontenttype": "application/json"
+    }
+  ]
+}

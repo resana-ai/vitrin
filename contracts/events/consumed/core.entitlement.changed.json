@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://core.resana.ai/contracts/events/core.entitlement.changed.json",
+  "title": "core.entitlement.changed",
+  "description": "Limits or features change (a plan change, a purchase, an expiry).",
+  "allOf": [
+    {
+      "$ref": "cloudevent.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "core.entitlement.changed"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "org_id",
+        "product"
+      ],
+      "properties": {
+        "org_id": {
+          "type": "string",
+          "description": "The org (the same as tenantid)."
+        },
+        "product": {
+          "type": "string",
+          "description": "A product id from the registry (kadr, fori, ...)."
+        },
+        "plan": {
+          "type": "string"
+        },
+        "previous_plan": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        },
+        "item": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "invoice_ref": {
+          "type": "string"
+        },
+        "checkout_session_id": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "id": "evt_06H5K1GG7NTWB9S50NWYX9A3MM",
+      "data": {
+        "plan": "kadr-enterprise",
+        "org_id": "org_06H5K1GFN5TBK1MTNVRA5BD9V0",
+        "product": "kadr",
+        "previous_plan": "kadr-free"
+      },
+      "time": "2026-12-09T06:38:07.933743Z",
+      "type": "core.entitlement.changed",
+      "source": "resana/core",
+      "subject": "org_06H5K1GFN5TBK1MTNVRA5BD9V0:kadr",
+      "tenantid": "org_06H5K1GFN5TBK1MTNVRA5BD9V0",
+      "specversion": "1.0",
+      "datacontenttype": "application/json"
+    }
+  ]
+}

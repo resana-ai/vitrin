@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://masir.resana.ai/contracts/events/masir.milestone.completed.json",
+  "title": "masir.milestone.completed",
+  "description": "The person finished a milestone of their roadmap. evidence_type says whether they gave a project link; the link itself stays in Masir.",
+  "allOf": [
+    {
+      "$ref": "https://core.resana.ai/contracts/events/cloudevent.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "masir.milestone.completed"
+    },
+    "data": {
+      "additionalProperties": false,
+      "properties": {
+        "roadmap_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "milestone_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "skill_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "evidence_type": {
+          "enum": [
+            "project_link",
+            "self_check"
+          ],
+          "type": "string"
+        },
+        "user_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "roadmap_id",
+        "milestone_id",
+        "skill_ids",
+        "evidence_type",
+        "user_id"
+      ],
+      "type": "object"
+    }
+  },
+  "examples": [
+    {
+      "specversion": "1.0",
+      "id": "evt_06H88QNK6XR3F5FWDC6K0HM0Q0",
+      "source": "https://masir.resana.ai",
+      "type": "masir.milestone.completed",
+      "time": "2026-12-17T14:30:00Z",
+      "datacontenttype": "application/json",
+      "subject": "0190f4b2-7c1e-4a58-9d1f-3c2b6a7e8f90",
+      "data": {
+        "roadmap_id": "0190f4b2-7c1e-4a58-9d1f-3c2b6a7e8f90",
+        "milestone_id": "0190f4b2-7c1e-4a58-9d1f-3c2b6a7e8f90",
+        "skill_ids": [
+          "0190f4b2-7c1e-4a58-9d1f-3c2b6a7e8f90"
+        ],
+        "evidence_type": "self_check",
+        "user_id": "usr_06H887GB9SV23BNM927BEMXAXG"
+      }
+    }
+  ]
+}
