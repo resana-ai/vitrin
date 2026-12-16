@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vitrin.resana.ai/events/vitrin.resume.exported.json",
+  "title": "vitrin.resume.exported",
+  "description": "A file of a résumé was made and is kept in Core Files.",
+  "type": "object",
+  "required": [
+    "specversion",
+    "id",
+    "source",
+    "type",
+    "time",
+    "data"
+  ],
+  "properties": {
+    "specversion": {
+      "const": "1.0"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "format": "uri-reference"
+    },
+    "type": {
+      "const": "vitrin.resume.exported"
+    },
+    "subject": {
+      "type": "string"
+    },
+    "time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "datacontenttype": {
+      "const": "application/json"
+    },
+    "tenantid": {
+      "type": "string",
+      "minLength": 1
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "resume_id",
+        "owner_id",
+        "version_id",
+        "export_id",
+        "format",
+        "language",
+        "template_id",
+        "tailored_for",
+        "round_trip"
+      ],
+      "properties": {
+        "resume_id": {
+          "type": "string"
+        },
+        "owner_id": {
+          "type": "string"
+        },
+        "version_id": {
+          "type": "string"
+        },
+        "export_id": {
+          "type": "string"
+        },
+        "format": {
+          "enum": [
+            "pdf",
+            "docx",
+            "txt",
+            "md",
+            "json",
+            "vitrin",
+            "tex",
+            "png",
+            "zip"
+          ]
+        },
+        "language": {
+          "enum": [
+            "fa",
+            "en"
+          ]
+        },
+        "template_id": {
+          "type": "string",
+          "description": "the name of the design, such as classic, compact or timeline"
+        },
+        "tailored_for": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "source",
+                "ref"
+              ],
+              "properties": {
+                "source": {
+                  "enum": [
+                    "text",
+                    "jaryan"
+                  ]
+                },
+                "ref": {
+                  "type": "string",
+                  "description": "the job's id in Jaryan, or of the text kept in Vitrin"
+                }
+              }
+            }
+          ]
+        },
+        "round_trip": {
+          "enum": [
+            "passed",
+            "warning"
+          ]
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "specversion": "1.0",
+      "id": "evt_01JA6B2C3DEXAMPLE",
+      "source": "vitrin/vitrin-api",
+      "type": "vitrin.resume.exported",
+      "subject": "resume/5d0c1c5e-3f0a-4a53-8d5b-0d2f6a6b1f10",
+      "time": "2026-10-05T11:02:00Z",
+      "datacontenttype": "application/json",
+      "data": {
+        "resume_id": "5d0c1c5e-3f0a-4a53-8d5b-0d2f6a6b1f10",
+        "owner_id": "usr_01J9AB0000",
+        "version_id": "9a52f0f0-8f0c-4d47-9a52-6f2d8f0c1a11",
+        "export_id": "7c1f6f3e-6f5b-4d47-9a52-6f2d8f0c1a11",
+        "format": "pdf",
+        "language": "fa",
+        "template_id": "classic",
+        "tailored_for": {
+          "source": "jaryan",
+          "ref": "0b1f6f3e-6f5b-4d47-9a52-6f2d8f0c1a11"
+        },
+        "round_trip": "passed"
+      }
+    }
+  ]
+}

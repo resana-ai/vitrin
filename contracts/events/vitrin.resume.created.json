@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vitrin.resana.ai/events/vitrin.resume.created.json",
+  "title": "vitrin.resume.created",
+  "description": "A person's résumé was made.",
+  "type": "object",
+  "required": [
+    "specversion",
+    "id",
+    "source",
+    "type",
+    "time",
+    "data"
+  ],
+  "properties": {
+    "specversion": {
+      "const": "1.0"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "format": "uri-reference"
+    },
+    "type": {
+      "const": "vitrin.resume.created"
+    },
+    "subject": {
+      "type": "string"
+    },
+    "time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "datacontenttype": {
+      "const": "application/json"
+    },
+    "tenantid": {
+      "type": "string",
+      "minLength": 1
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "resume_id",
+        "owner_id",
+        "kind",
+        "languages",
+        "source"
+      ],
+      "properties": {
+        "resume_id": {
+          "type": "string"
+        },
+        "owner_id": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "master",
+            "variant"
+          ]
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "fa",
+              "en"
+            ]
+          }
+        },
+        "source": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "specversion": "1.0",
+      "id": "evt_01JA6B2C3DEXAMPLE",
+      "source": "vitrin/vitrin-api",
+      "type": "vitrin.resume.created",
+      "subject": "resume/5d0c1c5e-3f0a-4a53-8d5b-0d2f6a6b1f10",
+      "time": "2026-10-05T11:02:00Z",
+      "datacontenttype": "application/json",
+      "data": {
+        "resume_id": "5d0c1c5e-3f0a-4a53-8d5b-0d2f6a6b1f10",
+        "owner_id": "usr_01J9AB0000",
+        "kind": "master",
+        "languages": [
+          "fa",
+          "en"
+        ],
+        "source": "manual"
+      }
+    }
+  ]
+}
