@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tavan.resana.ai/contracts/events/tavan.badge.issued.json",
+  "title": "tavan.badge.issued",
+  "description": "A badge was issued to a person (personal: never sent to an organisation's webhook).",
+  "allOf": [
+    {
+      "$ref": "https://core.resana.ai/contracts/events/cloudevent.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "tavan.badge.issued"
+    },
+    "data": {
+      "additionalProperties": false,
+      "description": "A badge was issued to a person (personal: never sent to an organisation's webhook).",
+      "properties": {
+        "badge_id": {
+          "title": "Badge Id",
+          "type": "string"
+        },
+        "user_id": {
+          "title": "User Id",
+          "type": "string"
+        },
+        "achievement_id": {
+          "title": "Achievement Id",
+          "type": "string"
+        },
+        "level": {
+          "enum": [
+            "basic",
+            "intermediate",
+            "advanced"
+          ],
+          "title": "Level",
+          "type": "string"
+        },
+        "visibility": {
+          "enum": [
+            "public",
+            "link",
+            "private"
+          ],
+          "title": "Visibility",
+          "type": "string"
+        },
+        "verify_url": {
+          "title": "Verify Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "badge_id",
+        "user_id",
+        "achievement_id",
+        "level",
+        "visibility",
+        "verify_url"
+      ],
+      "type": "object"
+    }
+  },
+  "examples": [
+    {
+      "specversion": "1.0",
+      "id": "evt_06H5K1T9N5VSXCJF1FGC03MRZ8",
+      "source": "https://tavan.resana.ai",
+      "type": "tavan.badge.issued",
+      "subject": "usr_06H5K1T6XSTCNDJWAMJMK1TESR",
+      "time": "2026-12-09T06:39:28.169816Z",
+      "tenantid": "personal:usr_06H5K1T6XSTCNDJWAMJMK1TESR",
+      "datacontenttype": "application/json",
+      "data": {
+        "badge_id": "bdg_06H5K1T9G1SEX5E6X6TY7NEGT8",
+        "user_id": "usr_06H5K1T6XSTCNDJWAMJMK1TESR",
+        "achievement_id": "ach_06H53PKJN5TA9DQ7T9RS87HNKM",
+        "level": "intermediate",
+        "visibility": "link",
+        "verify_url": "https://tavan.resana.ai/b/bdg_06H5K1T9G1SEX5E6X6TY7NEGT8"
+      }
+    }
+  ]
+}
