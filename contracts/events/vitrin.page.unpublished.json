@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vitrin.resana.ai/events/vitrin.page.unpublished.json",
+  "title": "vitrin.page.unpublished",
+  "description": "A person's page can no longer be opened.",
+  "type": "object",
+  "required": [
+    "specversion",
+    "id",
+    "source",
+    "type",
+    "time",
+    "data"
+  ],
+  "properties": {
+    "specversion": {
+      "const": "1.0"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "format": "uri-reference"
+    },
+    "type": {
+      "const": "vitrin.page.unpublished"
+    },
+    "subject": {
+      "type": "string"
+    },
+    "time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "datacontenttype": {
+      "const": "application/json"
+    },
+    "tenantid": {
+      "type": "string",
+      "minLength": 1
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "page_id",
+        "owner_id",
+        "reason"
+      ],
+      "properties": {
+        "page_id": {
+          "type": "string"
+        },
+        "owner_id": {
+          "type": "string"
+        },
+        "reason": {
+          "enum": [
+            "owner",
+            "suspended",
+            "account_deleted"
+          ]
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "specversion": "1.0",
+      "id": "evt_01JA6B2C3DEXAMPLE",
+      "source": "vitrin/vitrin-api",
+      "type": "vitrin.page.unpublished",
+      "subject": "page/3f0a1c5e-3f0a-4a53-8d5b-0d2f6a6b1f10",
+      "time": "2026-10-05T11:02:00Z",
+      "datacontenttype": "application/json",
+      "data": {
+        "page_id": "3f0a1c5e-3f0a-4a53-8d5b-0d2f6a6b1f10",
+        "owner_id": "usr_01J9AB0000",
+        "reason": "owner"
+      }
+    }
+  ]
+}
