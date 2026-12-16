@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://core.resana.ai/contracts/events/core.dsr.requested.json",
+  "title": "core.dsr.requested",
+  "description": "A person asks for an export, or an account deletion's grace window ended.",
+  "allOf": [
+    {
+      "$ref": "platform-event.json"
+    }
+  ],
+  "properties": {
+    "type": {
+      "const": "core.dsr.requested"
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dsr_id",
+        "kind",
+        "subject",
+        "products"
+      ],
+      "properties": {
+        "dsr_id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "description": "access or delete."
+        },
+        "subject": {
+          "type": "object",
+          "properties": {
+            "emails": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "phones": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "user_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "description": "The addresses products match records without an account on."
+        },
+        "products": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "A product id from the registry (kadr, fori, ...)."
+          },
+          "description": "Every product that must answer on /dsr/{id}/result."
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "id": "evt_06H5K1A801RB90DSME22P9ZNH0",
+      "data": {
+        "kind": "delete",
+        "dsr_id": "dsrr_06H5K1A7CNSBSAXM0FD6ZC4ERW",
+        "subject": {
+          "emails": [
+            "person@example.org"
+          ],
+          "phones": [],
+          "user_id": "usr_06H5K1A305R93EQXYVPFA7ME8R"
+        },
+        "products": [
+          "ahanroba",
+          "fori",
+          "kadr",
+          "moaref",
+          "niroo",
+          "pazira",
+          "testprod"
+        ]
+      },
+      "time": "2026-12-09T06:37:16.672540Z",
+      "type": "core.dsr.requested",
+      "source": "resana/core",
+      "subject": "dsrr_06H5K1A7CNSBSAXM0FD6ZC4ERW",
+      "specversion": "1.0",
+      "datacontenttype": "application/json"
+    }
+  ]
+}
