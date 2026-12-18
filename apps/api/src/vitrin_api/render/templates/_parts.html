@@ -1,0 +1,52 @@
+{# Pieces the designs share. Text is escaped by Jinja; addresses were checked in document.py. #}
+{% macro classes(section) -%}
+class="{{ section.name }}{% if section.slim %} slim{% endif %}{% if section.whole %} whole{% endif %}"
+{%- endmacro %}
+
+{% macro contacts(basics, color=accent_text) -%}
+{% if basics.contacts %}<ul class="contacts">{% for c in basics.contacts %}<li class="{{ c.kind }}">{{ icon(c.kind, color) }}{% if c.href %}<a href="{{ c.href }}"><bdi dir="ltr">{{ c.text|breakable }}</bdi></a>{% else %}<bdi>{{ c.text }}</bdi>{% endif %}</li>{% endfor %}</ul>{% endif %}
+{%- endmacro %}
+
+{% macro photo(basics) -%}
+{% if basics.photo %}<img class="photo" src="{{ basics.photo }}" alt="">{% endif %}
+{%- endmacro %}
+
+{% macro qr(basics) -%}
+{% if basics.qr %}<a class="qr" href="{{ basics.qr.url }}"><img src="{{ basics.qr.image }}" alt=""></a>{% endif %}
+{%- endmacro %}
+
+{% macro points(item) -%}
+{% if item.text %}<p class="text">{{ item.text }}</p>{% endif %}
+{% if item.points %}<ul class="points">{% for point in item.points %}<li>{{ point }}</li>{% endfor %}</ul>{% endif %}
+{% if item.url %}<p class="link"><a href="{{ item.url }}"><bdi dir="ltr">{{ item.address|breakable }}</bdi></a></p>{% endif %}
+{%- endmacro %}
+
+{% macro entry(item) -%}
+<div class="entry{% if item.brief %} brief{% endif %}"><div class="head"><div class="what"><h3>{{ item.title or item.org }}</h3>{% if item.org and item.title %}<p class="org">{{ item.org }}</p>{% endif %}</div>{% if item.dates %}<p class="dates">{{ item.dates }}</p>{% endif %}</div>{{ points(item) }}</div>
+{%- endmacro %}
+
+{% macro words(section, comma) -%}
+<p class="words">{% for item in section["items"] %}<span>{{ item.name }}{% if item.level %} <small>({{ item.level }})</small>{% endif %}</span>{% if not loop.last %}{{ comma }}{% endif %}{% endfor %}</p>
+{%- endmacro %}
+
+{# The word is printed beside its drawing, so programs that read the file and people who listen to it have it too. #}
+{% macro tags(section, color=accent_text) -%}
+<ul class="tags">{% for item in section["items"] %}<li>{{ item.name }}{% if item.level %}{% if d.levels != "words" and item.grade %} <span class="scale" aria-hidden="true">{% for n in range(4) %}<i class="{{ d.levels }}" style="{{ "" if n < item.grade else "opacity: .28; " }}background: {{ color }}"></i>{% endfor %}</span>{% endif %} <small>{{ item.level }}</small>{% endif %}</li>{% endfor %}</ul>
+{%- endmacro %}
+
+{% macro sign(section, color=accent_text) -%}{{ icon(section.name, color) }}{{ section.title }}{%- endmacro %}
+
+{% macro body(section, comma, tagged=false, color=accent_text) -%}
+{% if section.kind == "text" %}<p class="lead">{{ section.text }}</p>
+{% elif section.kind == "words" %}{% if tagged or d.levels != "words" %}{{ tags(section, color) }}{% else %}{{ words(section, comma) }}{% endif %}
+{% else %}{% for item in section["items"] %}{{ entry(item) }}{% endfor %}{% endif %}
+{%- endmacro %}
+
+{% macro who(basics) -%}
+<h1>{{ basics.full_name }}</h1>{% if basics.headline %}<p class="headline">{{ basics.headline }}</p>{% endif %}
+{%- endmacro %}
+
+{% macro all(sections, comma, tagged=false, color=accent_text) -%}
+{% for section in sections %}<section {{ classes(section) }}><h2>{{ sign(section) }}</h2><div>{{ body(section, comma, tagged, color) }}</div></section>
+{% endfor %}
+{%- endmacro %}
