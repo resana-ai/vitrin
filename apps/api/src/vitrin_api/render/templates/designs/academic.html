@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% import "_parts.html" as part with context %}
+{% block css %}
+header { display: table; width: 100%; padding-bottom: {{ s(8) }}; border-bottom: .6pt solid #1c2330; }
+header > div { display: table-cell; vertical-align: top; }
+header .reach { width: 1%; white-space: nowrap; text-align: {{ end }}; }
+header .pic { width: 1%; padding-{{ start }}: 6mm; } header .photo { width: 24mm; height: 24mm; }
+h1 { font-size: 1.95em; font-weight: 700; }
+.headline { font-size: 1.08em; color: #3b4453; }
+section { margin-top: {{ s(13) }}; }
+h2 { font-size: 1.14em; color: {{ accent_text }}; margin-bottom: {{ s(4) }}; }
+.item { display: table; width: 100%; table-layout: fixed; margin-top: {{ s(5) }}; }
+.no { display: table-cell; width: 9mm; color: {{ accent_text }}; }
+.what-is { display: table-cell; }
+h3, .cite .org, .cite .dates { display: inline; font-size: 1em; color: inherit; }
+.words, .lead { padding-{{ start }}: 9mm; }
+{% endblock %}
+{% block body %}
+<header><div><h1>{{ basics.full_name }}</h1>{% if basics.headline %}<p class="headline">{{ basics.headline }}</p>{% endif %}</div><div class="reach">{{ part.contacts(basics) }}</div>{% if basics.qr %}<div class="pic">{{ part.qr(basics) }}</div>{% endif %}{% if basics.photo %}<div class="pic">{{ part.photo(basics) }}</div>{% endif %}</header>
+{% for section in sections %}<section {{ part.classes(section) }}><h2>{{ part.sign(section) }}</h2>
+{% if section.kind == "entries" %}<div>{% for item in section["items"] %}<div class="item"><p class="no">{% if section["items"]|length > 1 %}{{ number(loop.index) }}{% endif %}</p><div class="what-is"><div class="cite"><h3>{{ item.title or item.org }}</h3>{% if item.title and item.org %}{{ comma }}<p class="org">{{ item.org }}</p>{% endif %}{% if item.dates %}{{ comma }}<p class="dates">{{ item.dates }}</p>{% endif %}</div>{{ part.points(item) }}</div></div>{% endfor %}</div>
+{% else %}<div>{{ part.body(section, comma) }}</div>{% endif %}</section>
+{% endfor %}{% endblock %}
