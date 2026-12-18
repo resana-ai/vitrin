@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% import "_parts.html" as part with context %}
+{% block css %}
+header .photo { margin-bottom: {{ s(9) }}; width: 22mm; height: 22mm; }
+h1 { font-size: 2em; font-weight: 400; }
+.headline { font-size: 1.05em; color: #5b6472; }
+.contacts { margin-top: {{ s(8) }}; } .contacts li { display: inline-block; margin-{{ end }}: 14pt; color: #5b6472; }
+.qr img { margin-top: {{ s(6) }}; }
+section { margin-top: {{ s(22) }}; }
+h2 { font-size: .95em; font-weight: 500; color: {{ accent_text }}; margin-bottom: {{ s(6) }}; }
+h3 { font-weight: 600; }
+.entry { margin-top: {{ s(11) }}; } .brief { margin-top: {{ s(4) }}; }
+.points { list-style: none; padding: 0; } .points li { padding: 0; margin-top: {{ s(2) }}; color: #3b4453; }
+{% endblock %}
+{% block slim %}section.slim { margin-top: {{ s(16) }}; }{% endblock %}
+{% block body %}
+<header>{{ part.photo(basics) }}{{ part.who(basics) }}{{ part.contacts(basics) }}{{ part.qr(basics) }}</header>
+{{ part.all(sections, comma) }}{% endblock %}
