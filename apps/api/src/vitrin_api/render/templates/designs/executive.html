@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% import "_parts.html" as part with context %}
+{% block css %}
+header { display: table; width: 100%; border-top: 3pt solid {{ accent }}; padding-top: {{ s(12) }}; }
+header > div { display: table-cell; vertical-align: top; }
+header .pic { width: 1%; padding-{{ start }}: 6mm; } header .pic .photo, header .qr img { margin-{{ start }}: auto; }
+h1 { font-size: 3em; font-weight: 300; line-height: 1.15; }
+.headline { font-size: 1.15em; font-weight: 600; color: {{ accent_text }}; margin-top: {{ s(3) }}; }
+.contacts { margin-top: {{ s(8) }}; padding: {{ s(4) }} 0; border-top: .5pt solid #b9bec7; border-bottom: .5pt solid #b9bec7; }
+.contacts li { display: inline-block; margin-{{ end }}: 16pt; }
+section { margin-top: {{ s(15) }}; }
+h2 { font-size: 1.02em; color: {{ accent_text }}; font-weight: 700; margin-bottom: {{ s(6) }};{% if not rtl %} text-transform: uppercase; letter-spacing: .05em; font-size: .9em;{% endif %} }
+.summary h2 { display: none; }
+.summary .lead { font-size: 1.28em; font-weight: 400; line-height: {{ 1.8 if rtl else 1.55 }}; color: #2b3240; }
+.tags { columns: 3; column-gap: 9mm; }
+.tags li { border-bottom: .5pt solid #ccd1d9; padding: {{ s(2.5) }} 0; }
+.entry { margin-top: {{ s(10) }}; }
+.brief { margin-top: {{ s(3) }}; }
+.role + .points { margin-top: {{ s(2) }}; }
+.role { break-inside: avoid; }
+.role .org { font-size: 1.18em; font-weight: 700; color: #10151f; }
+.role h3 { font-weight: 500; display: inline; }
+.role .dates { display: inline; } .role .dates::before { content: "\00a0\00a0|\00a0\00a0"; color: #b9bec7; }
+{% endblock %}
+{% block body %}
+<header><div><h1>{{ basics.full_name }}</h1>{% if basics.headline %}<p class="headline">{{ basics.headline }}</p>{% endif %}</div>{% if basics.qr %}<div class="pic">{{ part.qr(basics) }}</div>{% endif %}{% if basics.photo %}<div class="pic">{{ part.photo(basics) }}</div>{% endif %}</header>
+{{ part.contacts(basics) }}
+{% for section in sections %}<section {{ part.classes(section) }}><h2>{{ part.sign(section) }}</h2><div>
+{% if section.kind == "entries" %}{% for item in section["items"] %}{% if section.name not in ("experience", "volunteering") or not item.org %}{{ part.entry(item) }}{% else %}<div class="entry"><div class="role">{% if item.org %}<p class="org">{{ item.org }}</p>{% endif %}<h3>{{ item.title }}</h3>{% if item.dates %}<p class="dates">{{ item.dates }}</p>{% endif %}</div>{{ part.points(item) }}</div>{% endif %}{% endfor %}
+{% else %}{{ part.body(section, comma, true) }}{% endif %}</div></section>
+{% endfor %}{% endblock %}

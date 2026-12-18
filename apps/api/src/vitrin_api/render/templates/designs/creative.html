@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% import "_parts.html" as part with context %}
+{% block css %}
+.sun { position: absolute; z-index: -1; top: -{{ d.margin + 26 }}mm; {{ end }}: -{{ d.margin + 20 }}mm; width: 98mm; height: 98mm; border-radius: 50%; background: {{ accent }}; }
+.moon { position: absolute; z-index: -1; top: {{ 56 - d.margin }}mm; {{ end }}: {{ 58 - d.margin }}mm; width: 15mm; height: 15mm; border-radius: 50%; background: {{ tint(accent, 0.4) }}; }
+header { display: table; width: 100%; min-height: 50mm; height: 50mm; }
+header > div { display: table-cell; vertical-align: middle; }
+header .pic { width: 58mm; vertical-align: top; }
+header .photo { width: 42mm; height: 42mm; margin-{{ start }}: auto; border: 1.6mm solid #ffffff; }
+header .qr img { margin-{{ start }}: auto; background: #ffffff; padding: 1mm; }
+h1 { font-size: 3.1em; line-height: 1.1; }
+.headline { font-size: 1.3em; color: {{ accent_text }}; font-weight: 600; margin-top: {{ s(3) }}; }
+.contacts { margin-top: {{ s(6) }}; } .contacts li { display: inline-block; margin-{{ end }}: 13pt; }
+h2 { display: table; font-size: 1.15em; color: {{ accent_text }}; background: {{ tint(accent, 0.15) }}; border-radius: 12pt; padding: 2pt 13pt; margin-bottom: {{ s(6) }}; }
+.org { color: {{ accent_text }}; font-weight: 600; }
+.tags li { display: inline-block; border-radius: 9pt; background: {{ accent }}; color: {{ ink }}; padding: 1.5pt 9pt; margin: 0 0 4pt; margin-{{ end }}: 4pt; }
+.tags small { color: inherit; }
+{% endblock %}
+{% block body %}
+<div class="sun"></div><div class="moon"></div>
+<header><div>{{ part.who(basics) }}{{ part.contacts(basics) }}</div><div class="pic">{% if basics.photo %}{{ part.photo(basics) }}{% else %}{{ part.qr(basics) }}{% endif %}</div></header>
+{{ part.all(sections, comma, true, ink) }}{% if basics.photo %}<section>{{ part.qr(basics) }}</section>{% endif %}{% endblock %}
