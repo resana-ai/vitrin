@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% import "_parts.html" as part with context %}
+{% block css %}
+header { display: table; width: 100%; border-{{ start }}: 6pt solid {{ accent }}; }
+header > div { display: table-cell; vertical-align: middle; padding-{{ start }}: 12pt; }
+header .pic { width: 1%; }
+h1 { font-size: 2.5em; line-height: 1.2; }
+.headline { font-size: 1.16em; color: {{ accent_text }}; font-weight: 600; }
+.contacts { margin-top: {{ s(3) }}; } .contacts li { display: inline-block; margin-{{ end }}: 13pt; }
+h2 { font-size: 1.2em; margin-bottom: {{ s(5) }}; color: {{ accent_text }}; }
+section.skills { background: {{ tint(accent, 0.1) }}; border-radius: 6pt; padding: {{ s(10) }} 14pt; }
+.skills .tags { columns: 3; column-gap: 7mm; }
+.skills .tags li { font-size: 1.08em; font-weight: 700; padding: {{ s(3) }} 0; border-bottom: .8pt solid {{ tint(accent, 0.45) }}; }
+.languages .tags li { display: inline-block; margin-{{ end }}: 14pt; }
+{% endblock %}
+{% block body %}
+<header><div>{{ part.who(basics) }}{{ part.contacts(basics) }}</div>{% if basics.qr %}<div class="pic">{{ part.qr(basics) }}</div>{% endif %}{% if basics.photo %}<div class="pic">{{ part.photo(basics) }}</div>{% endif %}</header>
+{{ part.all(sections, comma, true) }}{% endblock %}
