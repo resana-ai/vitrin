@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% import "_parts.html" as part with context %}
+{% set side_names = ["skills", "languages", "certificates", "courses"] %}
+{% block css %}
+@page { margin-{{ start }}: 0; @bottom-{{ start }} { padding-{{ start }}: 8mm; } }
+.strip { position: fixed; z-index: -1; top: -{{ d.margin }}mm; bottom: -{{ d.margin }}mm; {{ start }}: 0; width: 64mm; background: {{ tint(accent, 0.1) }}; }
+.grid { display: table; width: 100%; table-layout: fixed; }
+.side { display: table-cell; width: 64mm; box-sizing: border-box; padding: 0 8mm; vertical-align: top; }
+.main { display: table-cell; vertical-align: top; padding-{{ start }}: 9mm; }
+.side .photo { width: 36mm; height: 36mm; margin: 0 0 {{ s(10) }}; }
+h1 { font-size: 2.05em; color: {{ accent_text }}; }
+.headline { font-size: 1.08em; font-weight: 600; margin-top: 2pt; }
+.contacts { margin-top: {{ s(9) }}; }
+.contacts li { margin-top: {{ s(2) }}; }
+.contacts bdi { white-space: normal; overflow-wrap: anywhere; }
+.side .brief .org { display: block; } .side .brief .org::before { content: none; }
+.side h2 { font-size: 1.05em; color: {{ accent_text }}; border-bottom: .8pt solid {{ tint(accent, 0.45) }}; padding-bottom: 2pt; margin-bottom: {{ s(4) }}; }
+.side .head, .side .head .what, .side .head .dates { display: block; width: auto; text-align: {{ start }}; padding: 0; }
+.side .entry { margin-top: {{ s(5) }}; }
+.side .tags li { margin-top: {{ s(1.5) }}; }
+.side .qr { display: block; margin-top: {{ s(10) }}; }
+.main section:first-child { margin-top: 0; }
+.main h2 { font-size: 1.3em; color: {{ accent_text }}; margin-bottom: {{ s(4) }}; }
+.main .org { font-weight: 600; }
+{% endblock %}
+{% block slim %}section.slim { margin-top: {{ s(9) }}; }
+.slim h2 { margin-bottom: {{ s(2.5) }}; }{% endblock %}
+{% block body %}
+<div class="strip"></div>
+<div class="grid"><div class="side"><header>{{ part.photo(basics) }}<h1>{{ basics.full_name }}</h1>{% if basics.headline %}<p class="headline">{{ basics.headline }}</p>{% endif %}{{ part.contacts(basics) }}{{ part.qr(basics) }}</header>
+{% for section in sections if section.name in side_names %}<section {{ part.classes(section) }}><h2>{{ part.sign(section) }}</h2><div>{{ part.body(section, comma, true) }}</div></section>{% endfor %}
+</div>
+<div class="main">{% for section in sections if section.name not in side_names %}<section {{ part.classes(section) }}><h2>{{ part.sign(section) }}</h2><div>{{ part.body(section, comma, true) }}</div></section>
+{% endfor %}</div></div>
+{% endblock %}

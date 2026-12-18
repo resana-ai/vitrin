@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% import "_parts.html" as part with context %}
+{% block css %}
+header { text-align: center; position: relative; }
+header .photo { margin: 0 auto {{ s(6) }}; width: 24mm; height: 24mm; }
+h1 { font-size: 2.35em; color: #10151f; }
+.headline { font-size: 1.15em; color: {{ accent_text }}; margin-top: 1pt; }
+.contacts { margin-top: {{ s(4) }}; color: #3b4453; }
+.contacts li { display: inline-block; margin: 0 7pt; }
+header .qr { position: absolute; top: 0; {{ end }}: 0; }
+h2 { font-size: 1.12em; color: {{ accent_text }}; padding-bottom: 2pt; border-bottom: .9pt solid {{ accent }}; margin-bottom: {{ s(5) }};{% if not rtl %} text-transform: uppercase; letter-spacing: .06em; font-size: 1em;{% endif %} }
+h3 { font-size: 1.05em; }
+{% endblock %}
+{% block body %}
+<header>{{ part.photo(basics) }}<h1>{{ basics.full_name }}</h1>{% if basics.headline %}<p class="headline">{{ basics.headline }}</p>{% endif %}{{ part.contacts(basics) }}{{ part.qr(basics) }}</header>
+{% for section in sections %}<section {{ part.classes(section) }}><h2>{{ part.sign(section) }}</h2><div>{{ part.body(section, comma) }}</div></section>
+{% endfor %}{% endblock %}
