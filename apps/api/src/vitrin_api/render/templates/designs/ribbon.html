@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% import "_parts.html" as part with context %}
+{% block css %}
+.edge { margin: -{{ d.margin }}mm -{{ d.margin }}mm 9mm; height: 6mm; background: {{ accent }}; }
+header { display: table; width: 100%; }
+header > div { display: table-cell; vertical-align: top; }
+header .pic { width: 1%; padding-{{ end }}: 6mm; } header .code { width: 1%; padding-{{ start }}: 5mm; }
+header .reach { width: 1%; white-space: nowrap; padding-{{ start }}: 6mm; text-align: {{ end }}; }
+h1 { font-size: 2.6em; line-height: 1.15; }
+.headline { font-size: 1.18em; color: {{ accent_text }}; font-weight: 600; margin-top: {{ s(2) }}; }
+h2 { font-size: 1.08em; color: {{ accent_text }}; background: {{ tint(accent, 0.13) }}; border-{{ start }}: 5pt solid {{ accent }}; padding: 3pt 9pt; margin-bottom: {{ s(6) }}; }
+section > div { padding: 0 14pt; }
+{% endblock %}
+{% block body %}
+<div class="edge"></div>
+<header>{% if basics.photo %}<div class="pic">{{ part.photo(basics) }}</div>{% endif %}<div>{{ part.who(basics) }}</div><div class="reach">{{ part.contacts(basics) }}</div>{% if basics.qr %}<div class="code">{{ part.qr(basics) }}</div>{% endif %}</header>
+{{ part.all(sections, comma) }}{% endblock %}
