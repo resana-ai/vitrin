@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% import "_parts.html" as part with context %}
+{% block css %}
+header { text-align: center; border-top: 3pt solid #111; border-bottom: .6pt solid #111; padding: {{ s(7) }} 0 {{ s(5) }}; }
+h1 { font-size: 3.8em; font-weight: 900; line-height: 1.15; }
+.headline { font-size: 1.15em; }
+.contacts { text-align: center; border-bottom: 2pt solid #111; padding: {{ s(3) }} 0; }
+.contacts li { display: inline-block; margin: 0 8pt; font-size: .94em; }
+.lede { display: table; width: 100%; margin-top: {{ s(10) }}; }
+.lede > div { display: table-cell; vertical-align: top; }
+.lede .pic { width: 1%; padding-{{ end }}: 6mm; }
+.lede .photo { width: 32mm; height: {{ 32 if d.photo_shape == "round" else 38 }}mm; border-radius: {{ "50%" if d.photo_shape == "round" else "0" }}; }
+.lede .code { width: 1%; padding-{{ start }}: 6mm; }
+.lede section { margin: 0; } .lede h2 { display: none; }
+.lede .lead { font-size: 1.35em; font-weight: 600; line-height: {{ 1.75 if rtl else 1.45 }}; }
+.press { columns: 2; column-gap: 9mm; margin-top: {{ s(10) }}; }
+.press section, .press section.slim { margin: 0; padding-bottom: {{ s(12) }}; }
+h2 { font-size: 1.3em; font-weight: 800; color: {{ accent_text }}; border-bottom: 1.6pt solid #111; margin-bottom: {{ s(5) }}; }
+.head, .head .what { display: block; }
+.head .dates { display: block; width: auto; padding: 0; text-align: {{ start }}; }
+h3 { font-size: 1.1em; }
+{% endblock %}
+{% block body %}
+<header>{{ part.who(basics) }}</header>{{ part.contacts(basics) }}
+<div class="lede">{% if basics.photo %}<div class="pic">{{ part.photo(basics) }}</div>{% endif %}<div>{{ part.all(sections|selectattr("name", "equalto", "summary")|list, comma) }}</div>{% if basics.qr %}<div class="code">{{ part.qr(basics) }}</div>{% endif %}</div>
+<div class="press">{{ part.all(sections|rejectattr("name", "equalto", "summary")|list, comma) }}</div>
+{% endblock %}
