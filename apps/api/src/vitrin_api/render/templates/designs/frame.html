@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% import "_parts.html" as part with context %}
+{% block css %}
+.edging { position: fixed; z-index: -1; top: -{{ d.margin - 6 }}mm; bottom: -{{ d.margin - 6 }}mm; left: -{{ d.margin - 6 }}mm; right: -{{ d.margin - 6 }}mm; border: 1.2pt solid {{ accent }}; }
+.edging div { position: absolute; top: 1.4mm; bottom: 1.4mm; left: 1.4mm; right: 1.4mm; border: .4pt solid {{ accent }}; }
+header { text-align: center; }
+header .photo { margin: 0 auto {{ s(7) }}; }
+h1 { font-size: 2.7em; font-weight: 700; color: {{ accent_text }}; }
+.headline { font-size: 1.12em; }
+.contacts { margin-top: {{ s(5) }}; } .contacts li { display: inline-block; margin: 0 7pt; }
+.qr img { margin: {{ s(6) }} auto 0; }
+section { margin-top: {{ s(14) }}; }
+h2 { display: table; margin: 0 auto {{ s(6) }}; padding: 1.5pt 16pt; border-top: .8pt solid {{ accent }}; border-bottom: .8pt solid {{ accent }}; font-size: 1.08em; color: {{ accent_text }}; }
+.words { text-align: center; }
+{% endblock %}
+{% block body %}
+<div class="edging"><div></div></div>
+<header>{{ part.photo(basics) }}{{ part.who(basics) }}{{ part.contacts(basics) }}{{ part.qr(basics) }}</header>
+{{ part.all(sections, comma) }}{% endblock %}
