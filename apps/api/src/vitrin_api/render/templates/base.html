@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="{{ language }}" dir="{{ dir }}">
+<head>
+<meta charset="UTF-8">
+<title>{{ basics.full_name }}</title>
+<style>
+{% for face in faces %}@font-face { font-family: '{{ face.family }}'; font-weight: 100 900; src: url('{{ face.data }}') format('woff2'); }
+{% endfor %}
+@page { size: {{ d.paper }}; margin: {{ d.margin }}mm; @bottom-center { content: none; }
+{% if d.page_numbers %}  @bottom-{{ start }} { content: string(person); font: 400 7.5pt {{ family }}; color: #6b7280; }
+  @bottom-{{ end }} { content: counter(page{{ ", persian" if rtl else "" }}); font: 400 7.5pt {{ family }}; color: #6b7280; }{% endif %} }
+@page :first { @bottom-{{ start }} { content: none; } @bottom-{{ end }} { content: none; } }
+html { font-family: {{ family }}; font-size: {{ pt(9.6 if rtl else 9.3) }}; line-height: {{ leading }}; color: #1c2330; }
+body { margin: 0; }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; font-size: 1em; }
+h1 { string-set: person content(); font-weight: 800; line-height: 1.25; }
+h2 { font-weight: 700; line-height: 1.4; break-after: avoid; }
+h3 { font-weight: 700; }
+li { break-inside: avoid; }
+p, li { orphans: 2; widows: 2; }
+a { color: inherit; text-decoration: none; }
+.contacts bdi, .nb { white-space: nowrap; }
+small { font-size: .88em; font-weight: 400; color: #5b6472; }
+.contacts, .tags { list-style: none; }
+.points { padding-{{ start }}: 1.35em; margin-top: {{ s(1.5) }}; }
+.points li { margin-top: {{ s(1) }}; padding-{{ start }}: 1.5pt; }
+.points li::marker { color: {{ accent_text }}; }
+.lead { white-space: pre-line; }
+.text { white-space: pre-line; margin-top: {{ s(1) }}; }
+.link { font-size: .92em; color: {{ accent_text }}; }
+.head { display: table; width: 100%; break-inside: avoid; }
+.head:not(:last-child), .role:not(:last-child) { break-after: avoid; }
+.head .what { display: table-cell; vertical-align: baseline; }
+.head .dates { display: table-cell; vertical-align: baseline; text-align: {{ end }}; white-space: nowrap; padding-{{ start }}: 8pt; width: 1%; }
+.dates { color: #5b6472; font-size: .92em; }
+.org { color: #3b4453; }
+.photo { display: block; width: 27mm; height: 27mm; object-fit: cover; border-radius: {{ "50%" if d.photo_shape == "round" else "3mm" }}; }
+.qr img { display: block; width: 17mm; height: 17mm; }
+.icon { width: 1em; height: 1em; vertical-align: -.14em; margin-{{ end }}: .4em; }
+h2 .icon { width: 1.1em; height: 1.1em; margin-{{ end }}: .45em; }
+.scale { white-space: nowrap; margin-{{ start }}: .5em; }
+.scale i { display: inline-block; width: 4.6pt; height: 4.6pt; border-radius: 50%; margin-{{ end }}: 1.6pt; vertical-align: .08em; }
+.scale i.bars { width: 8pt; height: 2.6pt; border-radius: 1.3pt; vertical-align: .2em; }
+section { margin-top: {{ s(12) }}; }
+.whole { break-inside: avoid; }
+.entry { margin-top: {{ s(7) }}; }
+.entry:first-child { margin-top: 0; }
+.brief { margin-top: {{ s(3) }}; }
+.brief h3, .brief .org { display: inline; }
+.brief .org::before { content: "{{ comma }}"; }
+{% block css %}{% endblock %}
+{% block slim %}section.slim { margin-top: {{ s(8) }}; }
+.slim h2 { margin-bottom: {{ s(2.5) }}; }{% endblock %}
+</style>
+</head>
+<body class="{{ d.template }}">
+{% block body %}{% endblock %}
+</body>
+</html>
