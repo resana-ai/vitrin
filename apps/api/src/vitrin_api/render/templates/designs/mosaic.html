@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% import "_parts.html" as part with context %}
+{% set wide = ["summary", "experience", "projects"] %}
+{% block css %}
+header { display: table; width: 100%; box-sizing: border-box; background: {{ tint(accent, 0.12) }}; border-radius: 9pt; padding: {{ s(13) }} 16pt; }
+header > div { display: table-cell; vertical-align: middle; }
+header .pic { width: 1%; padding-{{ start }}: 6mm; }
+h1 { font-size: 2.6em; color: {{ accent_text }}; }
+.headline { font-size: 1.16em; font-weight: 600; }
+.contacts { margin-top: {{ s(4) }}; } .contacts li { display: inline-block; margin-{{ end }}: 13pt; }
+h2 { font-size: 1.22em; color: {{ accent_text }}; margin-bottom: {{ s(5) }}; }
+.org { font-weight: 600; }
+.tiles { columns: 2; column-gap: 5mm; margin-top: {{ s(13) }}; }
+.tiles section, .tiles section.slim { margin: 0 0 5mm; background: #f4f5f7; border-radius: 9pt; padding: {{ s(8) }} 11pt; }
+.tiles .head, .tiles .head .what { display: block; } .tiles .head .dates { display: block; width: auto; padding: 0; text-align: {{ start }}; }
+.tags li { display: inline-block; background: #ffffff; border-radius: 9pt; padding: 1.5pt 8pt; margin: 0 0 4pt; margin-{{ end }}: 4pt; }
+{% endblock %}
+{% block body %}
+<header><div>{{ part.who(basics) }}{{ part.contacts(basics) }}</div>{% if basics.qr %}<div class="pic">{{ part.qr(basics) }}</div>{% endif %}{% if basics.photo %}<div class="pic">{{ part.photo(basics) }}</div>{% endif %}</header>
+{% for section in sections if section.name in wide or section.name.startswith("custom:") %}<section {{ part.classes(section) }}><h2>{{ part.sign(section) }}</h2><div>{{ part.body(section, comma, true) }}</div></section>
+{% endfor %}<div class="tiles">{% for section in sections if section.name not in wide and not section.name.startswith("custom:") %}<section {{ part.classes(section) }}><h2>{{ part.sign(section) }}</h2><div>{{ part.body(section, comma, true) }}</div></section>
+{% endfor %}</div>{% endblock %}
