@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% import "_parts.html" as part with context %}
+{% block css %}
+header { display: table; width: 100%; table-layout: fixed; padding-bottom: {{ s(12) }}; }
+header > div { display: table-cell; vertical-align: top; }
+header .pic { width: 34mm; } header .pic .photo, header .pic .qr img { margin-{{ start }}: auto; }
+header .pic .photo { border-radius: {{ "50%" if d.photo_shape == "round" else "0" }}; }
+h1 { font-size: 3.7em; font-weight: 800; line-height: 1.05;{% if not rtl %} letter-spacing: -.02em;{% endif %} }
+.headline { font-size: 1.5em; font-weight: 500; color: {{ accent_text }}; margin-top: {{ s(4) }}; }
+.contacts { display: block; border-top: 3pt solid #111; padding: {{ s(4) }} 0 {{ s(8) }}; }
+.contacts li { display: inline-block; margin-{{ end }}: 15pt; font-weight: 600; }
+section { display: table; width: 100%; table-layout: fixed; margin-top: 0; border-top: .8pt solid #111; padding: {{ s(6) }} 0 {{ s(10) }}; }
+h2 { display: table-cell; width: 28%; vertical-align: top; font-size: 1.35em; font-weight: 800; padding-{{ end }}: 6mm; line-height: 1.3; }
+section > div { display: table-cell; vertical-align: top; }
+.head, .head .what { display: block; width: auto; }
+.head .dates { display: block; width: auto; padding: 0; text-align: {{ start }}; color: {{ accent_text }}; font-weight: 600; }
+h3 { font-size: 1.12em; }
+.tags { columns: 2; column-gap: 6mm; } .tags li { font-weight: 500; }
+{% endblock %}
+{% block slim %}{% endblock %}
+{% block body %}
+<header><div>{{ part.who(basics) }}</div>{% if basics.photo or basics.qr %}<div class="pic">{{ part.photo(basics) }}{% if not basics.photo %}{{ part.qr(basics) }}{% endif %}</div>{% endif %}</header>
+{{ part.contacts(basics) }}
+{{ part.all(sections, comma, true) }}{% if basics.photo %}{{ part.qr(basics) }}{% endif %}
+{% endblock %}

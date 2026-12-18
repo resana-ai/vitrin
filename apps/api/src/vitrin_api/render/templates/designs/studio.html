@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% import "_parts.html" as part with context %}
+{% set side_names = ["skills", "languages", "certificates", "courses", "awards"] %}
+{% block css %}
+@page { margin-{{ start }}: 0; @bottom-{{ start }} { padding-{{ start }}: 8mm; color: #ffffff; } }
+.strip { position: fixed; z-index: -1; top: -{{ d.margin }}mm; bottom: -{{ d.margin }}mm; {{ start }}: 0; width: 66mm; background: {{ accent_text }}; }
+.grid { display: table; width: 100%; table-layout: fixed; }
+.side { display: table-cell; width: 66mm; box-sizing: border-box; padding: 0 8mm; vertical-align: top; color: #ffffff; }
+.main { display: table-cell; vertical-align: top; padding-{{ start }}: 9mm; }
+.side .photo { width: 50mm; height: 50mm; margin-bottom: {{ s(10) }}; }
+.side small, .side .dates, .side .org, .side .link, .side .points li::marker { color: {{ tint(accent, 0.12) }}; }
+.side h2 { font-size: 1em; color: #ffffff; border-bottom: .8pt solid {{ tint(accent, 0.55) }}; padding-bottom: 2pt; margin-bottom: {{ s(5) }}; }
+.side .head, .side .head .what, .side .head .dates { display: block; width: auto; text-align: {{ start }}; padding: 0; }
+.side .brief .org { display: block; } .side .brief .org::before { content: none; }
+.side .tags li { margin-top: {{ s(2) }}; }
+.side .contacts li { margin-top: {{ s(2) }}; }
+.side .contacts bdi { white-space: normal; overflow-wrap: anywhere; }
+.side .qr img { background: #ffffff; padding: 1mm; margin-top: {{ s(10) }}; }
+h1 { font-size: 2.9em; line-height: 1.15; color: {{ accent_text }}; }
+.headline { font-size: 1.25em; font-weight: 500; margin: {{ s(2) }} 0 {{ s(12) }}; }
+.main h2 { font-size: 1.3em; color: {{ accent_text }}; margin-bottom: {{ s(5) }}; }
+.main .org { font-weight: 600; }
+{% endblock %}
+{% block body %}
+<div class="strip"></div>
+<div class="grid"><div class="side">{{ part.photo(basics) }}{{ part.contacts(basics, "#ffffff") }}{% for section in sections if section.name in side_names %}<section {{ part.classes(section) }}><h2>{{ part.sign(section, "#ffffff") }}</h2><div>{{ part.body(section, comma, true, "#ffffff") }}</div></section>{% endfor %}{{ part.qr(basics) }}</div>
+<div class="main"><header>{{ part.who(basics) }}</header>{% for section in sections if section.name not in side_names %}<section {{ part.classes(section) }}><h2>{{ part.sign(section) }}</h2><div>{{ part.body(section, comma, true) }}</div></section>
+{% endfor %}</div></div>
+{% endblock %}
