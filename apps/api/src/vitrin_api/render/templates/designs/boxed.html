@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% import "_parts.html" as part with context %}
+{% block css %}
+header { display: table; width: 100%; box-sizing: border-box; border: 1.2pt solid {{ accent }}; border-radius: 6pt; padding: {{ s(12) }} 14pt; }
+header > div { display: table-cell; vertical-align: middle; }
+header .pic { width: 1%; padding-{{ start }}: 6mm; }
+h1 { font-size: 2.4em; }
+.headline { font-size: 1.15em; color: {{ accent_text }}; font-weight: 600; }
+.contacts { margin-top: {{ s(4) }}; } .contacts li { display: inline-block; margin-{{ end }}: 13pt; }
+section { margin-top: {{ s(18) }}; border: .8pt solid {{ tint(accent, 0.55) }}; border-radius: 6pt; padding: 0 14pt {{ s(9) }}; }
+h2 { display: table; background: #ffffff; color: {{ accent_text }}; padding: 0 7pt; margin: -.75em -7pt {{ s(3) }}; font-size: 1.12em; }
+.tags li { display: inline-block; margin-{{ end }}: 5pt; margin-bottom: 4pt; padding: 1pt 7pt; border-radius: 3pt; background: {{ tint(accent, 0.1) }}; }
+{% endblock %}
+{% block slim %}section.slim { margin-top: {{ s(15) }}; padding-bottom: {{ s(6) }}; }{% endblock %}
+{% block body %}
+<header><div>{{ part.who(basics) }}{{ part.contacts(basics) }}</div>{% if basics.qr %}<div class="pic">{{ part.qr(basics) }}</div>{% endif %}{% if basics.photo %}<div class="pic">{{ part.photo(basics) }}</div>{% endif %}</header>
+{{ part.all(sections, comma, true) }}{% endblock %}
