@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% import "_parts.html" as part with context %}
+{% block css %}
+header { margin: -{{ d.margin }}mm -{{ d.margin }}mm {{ s(14) }}; padding: 11mm {{ d.margin }}mm 9mm; background: {{ accent }}; color: {{ ink }}; }
+.band { display: table; width: 100%; }
+.band > div { display: table-cell; vertical-align: middle; }
+header .pic { width: 1%; padding-{{ start }}: 6mm; }
+header .qr img { background: #fff; padding: 1mm; }
+h1 { font-size: 2.6em; }
+.headline { font-size: 1.22em; font-weight: 500; }
+.contacts { margin-top: {{ s(6) }}; }
+.contacts li { display: inline-block; margin-{{ end }}: 14pt; }
+section { margin-top: {{ s(13) }}; padding-{{ start }}: 12pt; border-{{ start }}: 2.4pt solid {{ tint(accent, 0.3) }}; }
+section.summary { border-color: {{ accent }}; }
+.summary .lead { font-size: 1.1em; }
+h2 { font-size: 1.25em; color: {{ accent_text }}; margin-bottom: {{ s(4) }}; }
+.org { color: {{ accent_text }}; font-weight: 600; }
+.dates { font-weight: 600; }
+.tags li { display: inline-block; background: {{ tint(accent, 0.11) }}; border-radius: 9pt; padding: 1.5pt 8pt; margin: 0 0 4pt; margin-{{ end }}: 4pt; }
+{% endblock %}
+{% block body %}
+<header><div class="band"><div><h1>{{ basics.full_name }}</h1>{% if basics.headline %}<p class="headline">{{ basics.headline }}</p>{% endif %}{{ part.contacts(basics, ink) }}</div>{% if basics.qr %}<div class="pic">{{ part.qr(basics) }}</div>{% endif %}{% if basics.photo %}<div class="pic">{{ part.photo(basics) }}</div>{% endif %}</div></header>
+{% for section in sections %}<section {{ part.classes(section) }}><h2>{{ part.sign(section) }}</h2><div>{{ part.body(section, comma, true) }}</div></section>
+{% endfor %}{% endblock %}
