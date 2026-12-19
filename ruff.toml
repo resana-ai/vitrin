@@ -1,0 +1,50 @@
+target-version = "py312"
+line-length = 100
+extend-exclude = ["apps/api/alembic/versions", "prompts"]
+
+[lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "N",   # pep8-naming
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+    "S",   # flake8-bandit
+    "ASYNC", # flake8-async
+    "PT",  # flake8-pytest-style
+    "SIM", # flake8-simplify
+    "PERF",# perflint
+    "RUF", # ruff-specific rules
+    "DTZ", # flake8-datetimez
+    "TRY", # tryceratops
+    "FAST",# fastapi
+]
+ignore = [
+    "TRY003", # long message in raise
+    "TRY200", # use raise from
+    "TRY201",
+    "TRY400",
+    "E501",   # line length
+    "N818",   # exception name
+    "ASYNC109",
+    "ASYNC110",
+    "B904",
+    "DTZ005",
+    "B008",   # Depends in argument defaults
+    "FAST002", # FastAPI dependency without Annotated
+    "SIM102",
+    "RUF100",
+    "I001",
+    "SIM905", # word lists read better as a string
+    "RUF001", # Persian letters and digits are meant
+]
+
+[lint.per-file-ignores]
+"**/tests/**" = ["S101", "S105", "S106"]
+
+[format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "auto"
