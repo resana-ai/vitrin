@@ -1,0 +1,286 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{hyperref}
+\usepackage{tabularx}
+
+\BLOCK{if font_family == "serif"}
+\usepackage{lmodern}
+\renewcommand{\familydefault}{\rmdefault}
+\BLOCK{elif font_family == "mono"}
+\usepackage{lmodern}
+\renewcommand{\familydefault}{\ttdefault}
+\BLOCK{else}
+\usepackage{lmodern}
+\renewcommand{\familydefault}{\sfdefault}
+\BLOCK{endif}
+
+\usepackage[margin=1.2cm,top=1.2cm,bottom=1.2cm,footskip=0.5cm]{geometry}
+
+% Color Definitions
+\definecolor{primary}{HTML}{\VAR{primary_color | default("0F172A")}}
+\definecolor{accent}{HTML}{\VAR{accent_color | default("0284C7")}}
+\definecolor{secondary}{HTML}{\VAR{secondary_color | default("334155")}}
+\definecolor{subtext}{HTML}{475569}
+\definecolor{lightgray}{HTML}{F1F5F9}
+\definecolor{sidebarbg}{HTML}{F8FAFC}
+\definecolor{bordercolor}{HTML}{CBD5E1}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=accent,
+    urlcolor=accent
+}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+
+\newcommand{\skilltag}[1]{%
+    \tikz[baseline=(char.base)]\node[anchor=north west, draw=bordercolor, fill=lightgray, rounded corners=2pt, inner sep=2.5pt, text=secondary, font=\footnotesize] (char) {#1};%
+    \hspace{2pt}%
+}
+
+\newcommand{\sectiontitle}[1]{%
+    \vspace{8pt}%
+    \BLOCK{if layout_variant == "modern"}
+    {\color{accent}\bfseries\MakeUppercase{#1}}\par\vspace{2pt}%
+    \noindent\tikz\fill[accent] (0,0) rectangle (\linewidth,1.5pt);\par\vspace{4pt}%
+    \BLOCK{else}
+    {\color{primary}\large\bfseries\MakeUppercase{#1}}\par\vspace{2pt}%
+    \noindent\rule{\linewidth}{0.8pt}\par\vspace{4pt}%
+    \BLOCK{endif}
+}
+
+\begin{document}
+
+\BLOCK{if layout_variant == "two_column"}
+% ==============================================================================
+% TWO-COLUMN LAYOUT WITH SIDEBAR
+% ==============================================================================
+\noindent\begin{tikzpicture}[remember picture, overlay]
+  \fill[sidebarbg] (current page.south west) rectangle ([xshift=7.2cm]current page.north west);
+  \draw[bordercolor, line width=0.8pt] ([xshift=7.2cm]current page.south west) -- ([xshift=7.2cm]current page.north west);
+\end{tikzpicture}%
+\begin{minipage}[t]{6.2cm}
+\vspace{0.2cm}
+
+\BLOCK{if personal.photo}
+\begin{center}
+\begin{tikzpicture}
+  \clip (0,0) circle (1.6cm);
+  \node at (0,0) {\includegraphics[width=3.2cm,height=3.2cm,keepaspectratio]{\VAR{personal.photo}}};
+\end{tikzpicture}
+\end{center}
+\vspace{0.3cm}
+\BLOCK{endif}
+
+\raggedright
+{\color{primary}\large\bfseries CONTACT}\par\vspace{2pt}
+\noindent\textcolor{accent}{\rule{\linewidth}{1.2pt}}\par\vspace{5pt}
+
+{\footnotesize
+\BLOCK{if personal.email}
+{\bfseries Email:}\par \href{mailto:\VAR{personal.email}}{\VAR{personal.email}}\par\vspace{4pt}
+\BLOCK{endif}
+\BLOCK{if personal.phone}
+{\bfseries Phone:}\par \VAR{personal.phone}\par\vspace{4pt}
+\BLOCK{endif}
+\BLOCK{if personal.location}
+{\bfseries Location:}\par \VAR{personal.location}\par\vspace{4pt}
+\BLOCK{endif}
+\BLOCK{if personal.linkedin}
+{\bfseries LinkedIn:}\par \href{https://\VAR{personal.linkedin}}{\VAR{personal.linkedin}}\par\vspace{4pt}
+\BLOCK{endif}
+\BLOCK{if personal.github}
+{\bfseries GitHub:}\par \href{https://\VAR{personal.github}}{\VAR{personal.github}}\par\vspace{4pt}
+\BLOCK{endif}
+\BLOCK{if personal.website}
+{\bfseries Portfolio:}\par \href{https://\VAR{personal.website}}{\VAR{personal.website}}\par\vspace{4pt}
+\BLOCK{endif}
+}
+\vspace{6pt}
+
+\BLOCK{if skills}
+{\color{primary}\large\bfseries CORE SKILLS}\par\vspace{2pt}
+\noindent\textcolor{accent}{\rule{\linewidth}{1.2pt}}\par\vspace{5pt}
+\BLOCK{for cat in skills}
+{\footnotesize\textbf{\VAR{cat.category}:}}\par\vspace{2pt}
+\BLOCK{for item in cat['items']}\skilltag{\VAR{item}}\BLOCK{endfor}\par\vspace{5pt}
+\BLOCK{endfor}
+\vspace{4pt}
+\BLOCK{endif}
+
+\BLOCK{if education}
+{\color{primary}\large\bfseries EDUCATION}\par\vspace{2pt}
+\noindent\textcolor{accent}{\rule{\linewidth}{1.2pt}}\par\vspace{5pt}
+\BLOCK{for edu in education}
+{\small\bfseries\color{primary} \VAR{edu.degree}}\par
+{\footnotesize\color{secondary}\VAR{edu.institution}}\par
+{\color{subtext}\footnotesize \VAR{edu.start_date} -- \VAR{edu.end_date}} \BLOCK{if edu.gpa}\hfill {\color{accent}\footnotesize GPA: \VAR{edu.gpa}}\BLOCK{endif}\par\vspace{5pt}
+\BLOCK{endfor}
+\vspace{4pt}
+\BLOCK{endif}
+
+\BLOCK{if languages}
+{\color{primary}\large\bfseries LANGUAGES}\par\vspace{2pt}
+\noindent\textcolor{accent}{\rule{\linewidth}{1.2pt}}\par\vspace{5pt}
+\BLOCK{for lang in languages}
+{\footnotesize\textbf{\VAR{lang.name}}} \hfill {\color{subtext}\footnotesize \VAR{lang.proficiency}}\par\vspace{3pt}
+\BLOCK{endfor}
+\BLOCK{endif}
+
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{11.2cm}
+\vspace{0.2cm}
+{\fontsize{24}{28}\selectfont\bfseries\color{primary} \VAR{personal.name}}\par\vspace{3pt}
+{\Large\color{accent}\bfseries \VAR{personal.title}}\par\vspace{8pt}
+
+\BLOCK{for sec in section_order | default(["summary", "experience", "projects", "certifications"])}
+\BLOCK{if sec == "summary" and personal.summary}
+\sectiontitle{Profile}
+{\small\color{secondary} \VAR{personal.summary}}\par\vspace{4pt}
+\BLOCK{elif sec == "experience" and experience}
+\sectiontitle{Work Experience}
+\BLOCK{for job in experience}
+{\bfseries\color{primary} \VAR{job.title}} \hfill {\footnotesize\color{subtext}\VAR{job.start_date} -- \VAR{job.end_date}}\par\vspace{1pt}
+{\small\bfseries\color{accent} \VAR{job.company}} \BLOCK{if job.location}\hfill {\footnotesize\color{subtext}\VAR{job.location}}\BLOCK{endif}\par\vspace{2pt}
+\BLOCK{if job.highlights}
+\begin{itemize}\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}\small
+  \BLOCK{for hl in job.highlights}
+  \item \VAR{hl}
+  \BLOCK{endfor}
+\end{itemize}
+\BLOCK{endif}
+\vspace{4pt}
+\BLOCK{endfor}
+\BLOCK{elif sec == "projects" and projects}
+\sectiontitle{Projects}
+\BLOCK{for prj in projects}
+{\bfseries\color{primary} \VAR{prj.name}} \BLOCK{if prj.link}\hfill {\footnotesize\href{https://\VAR{prj.link}}{\VAR{prj.link}}}\BLOCK{endif}\par\vspace{1pt}
+{\small\color{secondary} \VAR{prj.description}}\par
+\BLOCK{if prj.technologies}
+{\footnotesize\color{subtext}\textbf{Tech:} \VAR{prj.technologies | join(', ')}}\par
+\BLOCK{endif}
+\vspace{4pt}
+\BLOCK{endfor}
+\BLOCK{elif sec == "certifications" and certifications}
+\sectiontitle{Certifications}
+\begin{itemize}\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}\small
+  \BLOCK{for cert in certifications}
+  \item \VAR{cert}
+  \BLOCK{endfor}
+\end{itemize}
+\vspace{4pt}
+\BLOCK{endif}
+\BLOCK{endfor}
+
+\end{minipage}
+
+\BLOCK{else}
+% ==============================================================================
+% SINGLE COLUMN LAYOUT (CLASSIC & MODERN)
+% ==============================================================================
+\BLOCK{if personal.photo}
+\begin{minipage}[c]{0.78\textwidth}
+\BLOCK{else}
+\begin{minipage}[c]{\textwidth}
+\BLOCK{endif}
+  {\fontsize{24}{28}\selectfont\bfseries\color{primary} \VAR{personal.name}}\par\vspace{3pt}
+  {\large\color{accent}\bfseries \VAR{personal.title}}\par\vspace{5pt}
+  {\footnotesize\color{subtext}
+  \BLOCK{if personal.email}\textbf{Email:} \href{mailto:\VAR{personal.email}}{\VAR{personal.email}} \quad$\bullet$\quad \BLOCK{endif}
+  \BLOCK{if personal.phone}\textbf{Phone:} \VAR{personal.phone} \quad$\bullet$\quad \BLOCK{endif}
+  \BLOCK{if personal.location}\textbf{Location:} \VAR{personal.location}\BLOCK{endif}
+  \BLOCK{if personal.linkedin or personal.github or personal.website}\par\vspace{2pt}\BLOCK{endif}
+  \BLOCK{if personal.linkedin}\textbf{LinkedIn:} \href{https://\VAR{personal.linkedin}}{\VAR{personal.linkedin}} \quad$\bullet$\quad \BLOCK{endif}
+  \BLOCK{if personal.github}\textbf{GitHub:} \href{https://\VAR{personal.github}}{\VAR{personal.github}} \quad$\bullet$\quad \BLOCK{endif}
+  \BLOCK{if personal.website}\textbf{Portfolio:} \href{https://\VAR{personal.website}}{\VAR{personal.website}}\BLOCK{endif}
+  }
+\end{minipage}%
+\BLOCK{if personal.photo}
+\hfill
+\begin{minipage}[c]{0.20\textwidth}
+  \centering
+  \begin{tikzpicture}
+    \clip (0,0) circle (1.4cm);
+    \node at (0,0) {\includegraphics[width=2.8cm,height=2.8cm,keepaspectratio]{\VAR{personal.photo}}};
+  \end{tikzpicture}
+\end{minipage}
+\BLOCK{endif}
+\par\vspace{8pt}
+
+\BLOCK{for sec in section_order | default(["summary", "experience", "education", "skills", "projects", "certifications", "languages"])}
+\BLOCK{if sec == "summary" and personal.summary}
+\sectiontitle{Professional Summary}
+{\small\color{secondary} \VAR{personal.summary}}\par\vspace{4pt}
+\BLOCK{elif sec == "experience" and experience}
+\sectiontitle{Work Experience}
+\BLOCK{for job in experience}
+{\bfseries\color{primary} \VAR{job.title}} \hfill {\footnotesize\color{subtext}\VAR{job.start_date} -- \VAR{job.end_date}}\par\vspace{1pt}
+{\small\bfseries\color{accent} \VAR{job.company}} \BLOCK{if job.location}\hfill {\footnotesize\color{subtext}\VAR{job.location}}\BLOCK{endif}\par\vspace{2pt}
+\BLOCK{if job.highlights}
+\begin{itemize}\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}\small
+  \BLOCK{for hl in job.highlights}
+  \item \VAR{hl}
+  \BLOCK{endfor}
+\end{itemize}
+\BLOCK{endif}
+\vspace{4pt}
+\BLOCK{endfor}
+\BLOCK{elif sec == "education" and education}
+\sectiontitle{Education}
+\BLOCK{for edu in education}
+{\bfseries\color{primary} \VAR{edu.degree}} \hfill {\footnotesize\color{subtext}\VAR{edu.start_date} -- \VAR{edu.end_date}}\par\vspace{1pt}
+{\small\color{accent}\bfseries \VAR{edu.institution}} \BLOCK{if edu.location}\hfill {\footnotesize\color{subtext}\VAR{edu.location}}\BLOCK{endif}
+\BLOCK{if edu.gpa} \quad {\footnotesize\color{secondary}(GPA: \VAR{edu.gpa})}\BLOCK{endif}\par\vspace{2pt}
+\BLOCK{if edu.details}
+\begin{itemize}\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}\footnotesize
+  \BLOCK{for d in edu.details}
+  \item \VAR{d}
+  \BLOCK{endfor}
+\end{itemize}
+\BLOCK{endif}
+\vspace{3pt}
+\BLOCK{endfor}
+\BLOCK{elif sec == "skills" and skills}
+\sectiontitle{Technical Skills}
+\BLOCK{for cat in skills}
+{\small\textbf{\VAR{cat.category}:}} \BLOCK{for item in cat['items']}\skilltag{\VAR{item}}\BLOCK{endfor}\par\vspace{3pt}
+\BLOCK{endfor}
+\vspace{3pt}
+\BLOCK{elif sec == "projects" and projects}
+\sectiontitle{Projects}
+\BLOCK{for prj in projects}
+{\bfseries\color{primary} \VAR{prj.name}} \BLOCK{if prj.link}\hfill {\footnotesize\href{https://\VAR{prj.link}}{\VAR{prj.link}}}\BLOCK{endif}\par\vspace{1pt}
+{\small\color{secondary} \VAR{prj.description}}\par
+\BLOCK{if prj.technologies}
+{\footnotesize\color{subtext}\textbf{Technologies:} \VAR{prj.technologies | join(', ')}}\par
+\BLOCK{endif}
+\vspace{4pt}
+\BLOCK{endfor}
+\BLOCK{elif sec == "certifications" and certifications}
+\sectiontitle{Certifications}
+\begin{itemize}\setlength{\itemsep}{1.5pt}\setlength{\parskip}{0pt}\small
+  \BLOCK{for cert in certifications}
+  \item \VAR{cert}
+  \BLOCK{endfor}
+\end{itemize}
+\vspace{3pt}
+\BLOCK{elif sec == "languages" and languages}
+\sectiontitle{Languages}
+{\small
+\BLOCK{for lang in languages}
+\textbf{\VAR{lang.name}} (\VAR{lang.proficiency})\BLOCK{if not loop.last} \quad$\bullet$\quad \BLOCK{endif}
+\BLOCK{endfor}
+}\par\vspace{3pt}
+\BLOCK{endif}
+\BLOCK{endfor}
+
+\BLOCK{endif}
+
+\end{document}
