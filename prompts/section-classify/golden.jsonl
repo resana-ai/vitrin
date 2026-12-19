@@ -1,0 +1,5 @@
+{"input": {"text": "Senior Software Engineer at Digikala (2020 - 2024). Built microservices with FastAPI and Kafka."}, "expected": {"section": "experience"}}
+{"input": {"text": "B.Sc. in Computer Engineering from Sharif University of Technology, 2016 - 2020."}, "expected": {"section": "education"}}
+{"input": {"text": "Proficient in Python, PostgreSQL, Docker, Redis, Kubernetes, TypeScript."}, "expected": {"section": "skills"}}
+{"input": {"text": "Created open source Persian NLP tokenizer with 500+ GitHub stars."}, "expected": {"section": "projects"}}
+{"input": {"text": "AWS Certified Solutions Architect Associate (2023)."}, "expected": {"section": "certificates"}}
