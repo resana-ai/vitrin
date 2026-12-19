@@ -1,0 +1,3 @@
+{"input": {"job_text": "We are seeking a Senior Backend Engineer with 5+ years of experience in Python, FastAPI, and PostgreSQL. Docker experience is required."}, "expected": {"must_contain_skills": ["Python", "FastAPI", "PostgreSQL", "Docker"]}}
+{"input": {"job_text": "Looking for a full stack engineer skilled in React, TypeScript, Next.js, and Redis caching."}, "expected": {"must_contain_skills": ["React", "TypeScript", "Next.js", "Redis"]}}
+{"input": {"job_text": "Requirements: Kubernetes orchestration, Kafka event streaming, and fluent English communication."}, "expected": {"must_contain_skills": ["Kubernetes", "Kafka", "English"]}}
