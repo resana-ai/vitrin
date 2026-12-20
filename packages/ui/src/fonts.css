@@ -1,0 +1,17 @@
+/*
+ * Self-hosted UI fonts (SIL OFL): Estedad and Vazirmatn for Persian, Sora for Latin — variable, subset by
+ * unicode-range, served from the product's own origin (no Google Fonts, handbook §7.1).
+ * Import once from the root layout:  import "@resana/ui/fonts.css";
+ * Logo fonts (Kalameh, Didar, IRANSansX) are never shipped: logos are vector paths in brand/.
+ */
+@import "@fontsource-variable/vazirmatn/index.css";
+@import "@fontsource-variable/sora/index.css";
+
+@font-face {
+  font-family: "Estedad";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/Estedad.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF;
+}
