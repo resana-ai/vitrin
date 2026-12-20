@@ -1,0 +1,332 @@
+.rrf {
+  display: grid;
+  gap: 0.5rem;
+  margin-block-start: 0.375rem;
+}
+.rrf-open,
+.rrf-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  width: fit-content;
+  min-height: 2.25rem;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--line, #2b2b2b);
+  border-radius: var(--radius-control, 0.625rem);
+  background: transparent;
+  color: var(--fg, #f6f6f6);
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+.rrf-open:hover,
+.rrf-chip:hover:not(:disabled) {
+  background: var(--surface-2, #1b1b1b);
+  border-color: var(--muted, #ababab);
+}
+.rrf-open:focus-visible,
+.rrf-chip:focus-visible,
+.rrf-own input:focus-visible {
+  outline: 2px solid var(--ring, currentColor);
+  outline-offset: 2px;
+}
+.rrf-chip:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.rrf-chip[data-strong] {
+  background: var(--fg, #f6f6f6);
+  border-color: var(--fg, #f6f6f6);
+  color: var(--bg, #090909);
+}
+.rrf-chip[data-strong]:hover:not(:disabled) {
+  background: var(--fg, #f6f6f6);
+  opacity: 0.88;
+}
+.rrf-panel {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--line, #2b2b2b);
+  border-radius: var(--radius-card, 1rem);
+  background: var(--surface, #121212);
+  color: var(--fg, #f6f6f6);
+  animation: rrf-in 180ms ease-out both;
+}
+.rrf-panel > div {
+  display: grid;
+  gap: 0.75rem;
+}
+.rrf-panel > .rrf-row,
+.rrf-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.rrf-panel > .rrf-own,
+.rrf-own {
+  display: flex;
+  gap: 0.5rem;
+}
+.rrf-own input {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.25rem;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--line, #2b2b2b);
+  border-radius: var(--radius-control, 0.625rem);
+  background: var(--bg, #090909);
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+}
+.rrf-own input::placeholder {
+  color: var(--muted, #ababab);
+  opacity: 1;
+}
+.rrf-title {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.rrf-note,
+.rrf-busy {
+  margin: 0;
+  color: var(--muted, #ababab);
+  font-size: 0.8125rem;
+  line-height: 1.7;
+}
+.rrf-text {
+  margin: 0;
+  max-height: 22rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.9375rem;
+  line-height: 1.9;
+}
+.rrf-text ins {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+  background: var(--surface-2, #1b1b1b);
+  border-radius: 0.2em;
+}
+.rrf-text del {
+  color: var(--muted, #ababab);
+  text-decoration: line-through;
+}
+.rrf-lines {
+  display: grid;
+  gap: 0.25rem;
+}
+.rrf-lines ul {
+  margin: 0;
+  padding-inline-start: 1.1rem;
+  list-style: disc;
+  color: var(--muted, #ababab);
+  font-size: 0.8125rem;
+  line-height: 1.8;
+}
+.rrf-busy::after {
+  content: "";
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  margin-inline-start: 0.5em;
+  border-radius: 50%;
+  background: currentColor;
+  animation: rrf-pulse 1s ease-in-out infinite alternate;
+}
+@keyframes rrf-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@keyframes rrf-pulse {
+  from {
+    opacity: 0.25;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rrf-panel,
+  .rrf-busy::after {
+    animation: none;
+  }
+  .rrf-open,
+  .rrf-chip {
+    transition: none;
+  }
+}
+
+/* A small sign in the fields whose type says what belongs there (outlines: Lucide, ISC). Decoration only: the label still names
+   the field. A field that already has its own icon or its own inner space is left alone. */
+input[type="email"] {
+  --field-sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8a8a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7'/%3E%3Crect x='2' y='4' width='20' height='16' rx='2'/%3E%3C/svg%3E");
+}
+input[type="tel"] {
+  --field-sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8a8a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384'/%3E%3C/svg%3E");
+}
+input[type="url"] {
+  --field-sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8a8a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13'/%3E%3Cpath d='m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11'/%3E%3Cpath d='m9 15 6-6'/%3E%3C/svg%3E");
+}
+input[type="password"] {
+  --field-sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8a8a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='18' height='11' x='3' y='11' rx='2' ry='2'/%3E%3Cpath d='M7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E");
+}
+input[type="search"] {
+  --field-sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8a8a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21 21-4.34-4.34'/%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3C/svg%3E");
+}
+input:is([type="email"], [type="tel"], [type="url"], [type="password"], [type="search"]):not(
+    [class*="ps-"],
+    svg ~ input
+  ) {
+  background-image: var(--field-sign);
+  background-repeat: no-repeat;
+  background-size: 1rem;
+  background-position: left 0.75rem center;
+  padding-left: 2.25rem;
+}
+[dir="rtl"]
+  input:is([type="email"], [type="tel"], [type="url"], [type="password"], [type="search"]):not(
+    [class*="ps-"],
+    svg ~ input
+  ) {
+  background-position: right 0.75rem center;
+  padding-left: 0.75rem;
+  padding-right: 2.25rem;
+}
+
+/* A heading with a small sign of what it is about (section-title.tsx). */
+.section-title[data-signed] {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+}
+.section-sign {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.875rem;
+  height: 1.875rem;
+  border: 1px solid var(--line, #2b2b2b);
+  border-radius: 0.625rem;
+  background: linear-gradient(160deg, var(--surface-2, #1b1b1b), var(--surface, #121212));
+  color: var(--fg, #f6f6f6);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07);
+  transition:
+    transform 180ms ease-out,
+    border-color 180ms ease-out;
+}
+.section-sign > svg {
+  width: 1rem;
+  height: 1rem;
+  stroke-width: 1.75;
+}
+:is([data-slot="card"], section, article):hover > :is(*, * > *) > .section-title .section-sign,
+.section-title:hover .section-sign {
+  transform: translateY(-1px) rotate(-4deg);
+  border-color: var(--line-strong, #474747);
+}
+/* One small isometric device, for empty lists and tiles (iso/device-art.tsx). */
+.device-art {
+  width: 14.25rem;
+  max-width: 100%;
+  margin-inline: auto;
+}
+.device-art.device-art-sm {
+  width: 10.5rem;
+}
+.device-art.device-art-page {
+  flex: none;
+  width: 9.375rem;
+  margin: -1rem 0 -0.75rem;
+}
+@media (max-width: 40rem) {
+  .device-art.device-art-page {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .section-sign {
+    transition: none;
+  }
+  .section-title .section-sign {
+    transform: none !important;
+  }
+}
+
+/* A title with its device on public and phone pages (page-art.tsx). */
+.page-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.page-title > h1 {
+  min-width: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  text-wrap: balance;
+}
+.page-title[data-center] {
+  flex-direction: column-reverse;
+  gap: 0.25rem;
+  text-align: center;
+}
+.device-art.device-art-title {
+  flex: none;
+  width: 9.375rem;
+  margin: -0.75rem 0;
+}
+@media (max-width: 30rem) {
+  .device-art.device-art-title {
+    width: 7.125rem;
+  }
+}
+
+/* Every plain choice field looks like the shared one: its own arrow, 12px from the edge, on the reading side. */
+select:not(.appearance-none):not([multiple]):not([size]) {
+  appearance: none;
+  min-height: 2.5rem;
+  border-radius: var(--radius-control, 0.625rem);
+  padding-inline: 0.75rem 2.25rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23858585' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1rem;
+}
+select:not(.appearance-none):not([multiple]):not([size]):dir(rtl) {
+  background-position: left 0.75rem center;
+}
+
+/* One drawing per header: the large figure of a page replaces the small device beside its title. */
+.workspace-intro:has(.iso-figure, .product-figure) .device-art-page {
+  display: none;
+}
+
+/* These fields draw their sign inside; the one beside the label would be a second. */
+:is(label, div):has(+ input:is([type="email"], [type="tel"], [type="url"], [type="password"], [type="search"]))
+  > [data-slot="field-sign"] {
+  display: none;
+}
+.rrf-note[data-stop] {
+  padding-inline-start: 0.75rem;
+  border-inline-start: 2px solid var(--muted, #ababab);
+  color: var(--fg, #f6f6f6);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+@media (pointer: coarse) {
+  .rrf-open,
+  .rrf-chip,
+  .rrf-own input {
+    min-block-size: 2.75rem;
+  }
+}
