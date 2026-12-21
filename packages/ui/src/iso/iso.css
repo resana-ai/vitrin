@@ -1,0 +1,116 @@
+/* Isometric scenes (iso/engine.ts). Colours come from the art tokens; a product may set its own. */
+:where(:root) { --art-ink: light-dark(#090909, #fff); --art-paper: light-dark(#fff, #101010); --art-depth: light-dark(#929292, #595959); --art-tint: light-dark(#d9d9d9, #2f2f2f); --art-accent: light-dark(#252525, #dcdcdc); }
+.iso-figure { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: .75rem; width: 100%; min-width: 0; margin: 0; }
+.iso-stage { position: relative; margin-block-start: 1rem; width: 100%; max-width: 44rem; }
+/* Keep the projection, hit targets and labels on the same enlarged stage.
+   Limit each edge to half the gutter and leave room for phone focus rings. */
+.iso-figure > .iso-stage,
+.product-scene > .iso-stage {
+  --iso-size: min(110%, calc(100% + 2.5rem), calc(100vw - 1.25rem), 44rem);
+  width: var(--iso-size);
+}
+.product-scene > .iso-stage { margin-inline: calc((100% - var(--iso-size)) / 2); }
+dialog .iso-figure > .iso-stage,
+dialog .product-scene > .iso-stage { width: 100%; margin-inline: auto; }
+.iso-scene { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.iso-scene[data-turning] { cursor: grabbing; }
+.iso-scene path { stroke: var(--art-ink); stroke-width: 1.15; stroke-linejoin: round; stroke-linecap: round; fill: none; }
+.iso-scene :is(.iso-left, .iso-right, .iso-up) { stroke: none; }
+.iso-scene .iso-cap.iso-paper { fill: var(--art-paper); }
+.iso-scene :is(.iso-left, .iso-up).iso-paper { fill: var(--art-tint); }
+.iso-scene .iso-right.iso-paper { fill: var(--art-depth); }
+.iso-scene .iso-cap.iso-tint { fill: var(--art-tint); }
+.iso-scene :is(.iso-left, .iso-up).iso-tint { fill: color-mix(in srgb, var(--art-tint), var(--art-depth) 45%); }
+.iso-scene .iso-right.iso-tint { fill: var(--art-depth); }
+.iso-scene .iso-cap.iso-depth { fill: var(--art-depth); }
+.iso-scene :is(.iso-left, .iso-right, .iso-up).iso-depth { fill: color-mix(in srgb, var(--art-depth), var(--art-paper) 35%); }
+.iso-scene :is(.iso-cap, .iso-left, .iso-right, .iso-up).iso-accent { fill: var(--art-accent); }
+.iso-scene .iso-right.iso-accent { fill: color-mix(in srgb, var(--art-accent), var(--art-depth) 45%); }
+.iso-scene .iso-left.iso-accent { fill: color-mix(in srgb, var(--art-accent), var(--art-depth) 20%); }
+.iso-scene .iso-mark { stroke-width: 1; }
+.iso-scene .iso-bold { stroke-width: 2.2; }
+.iso-scene .iso-dash { stroke-dasharray: 1.5 4.5; opacity: .5; }
+.iso-scene .iso-fill-paper { fill: var(--art-paper); }
+.iso-scene .iso-fill-tint { fill: var(--art-tint); }
+.iso-scene .iso-fill-depth { fill: var(--art-depth); }
+.iso-scene .iso-fill-accent { fill: var(--art-accent); }
+.iso-scene .iso-fill-ink { fill: var(--art-ink); }
+.iso-scene .iso-when-on { visibility: hidden; }
+.iso-scene .iso-piece[data-on] .iso-when-on { visibility: visible; }
+.iso-scene .iso-piece[data-key] { cursor: pointer; }
+.iso-scene .iso-piece[data-key][data-on] .iso-cap { fill: var(--art-accent); }
+.iso-scene .iso-piece[data-key][data-on] .iso-mark { stroke: var(--art-paper); }
+.iso-scene .iso-piece[data-near] :is(.iso-edge, .iso-cap) { stroke-width: 1.7; }
+.iso-scene .iso-piece[data-key]:hover .iso-cap { fill: color-mix(in srgb, var(--art-accent), var(--art-tint) 45%); }
+.iso-pin { position: absolute; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; margin: -2.8rem 0 0 -1.375rem; padding: 0; border: 1px solid var(--art-depth); border-radius: 50%; background: var(--art-paper); color: var(--art-ink); cursor: pointer; opacity: 0; transition: opacity .3s, background-color .15s, color .15s; }
+.iso-scene[data-live] ~ .iso-pin { opacity: 1; }
+.iso-pin svg { width: 1.05rem; height: 1.05rem; stroke-width: 1.6; }
+.iso-pin:is(:hover, [aria-pressed="true"], [data-near]) { background: var(--art-ink); color: var(--art-paper); }
+.iso-pin:focus-visible { outline: 3px solid var(--art-ink); outline-offset: 3px; }
+.iso-figure figcaption { display: grid; justify-items: center; gap: .3rem; text-align: center; min-height: 6.4rem; align-content: start; }
+.iso-figure figcaption strong { font-weight: 650; }
+.iso-figure figcaption span { color: var(--muted); font-size: .9rem; line-height: 1.7; text-wrap: balance; }
+.iso-figure[data-size="panel"] { gap: .3rem; }
+.iso-figure[data-size="panel"] .iso-pin { margin-top: -2.45rem; }
+.iso-figure figcaption { width: 100%; min-width: 0; }
+.iso-figure figcaption > span { max-inline-size: 52ch; }
+.iso-routes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  list-style: none;
+  gap: .375rem;
+  padding: 0;
+  margin: .25rem 0 0;
+  inline-size: 100%;
+}
+.iso-routes li { min-inline-size: 0; }
+.iso-routes li > a.product-step {
+  min-block-size: 2.75rem;
+  max-inline-size: 100%;
+  gap: .35rem;
+  padding: .4rem .65rem;
+  border-radius: .6rem;
+  font-weight: 550;
+  font-size: .835rem;
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  color: var(--fg);
+  background: transparent;
+}
+.iso-routes li > a.product-step svg { flex-shrink: 0; }
+.iso-routes li:is([data-active], :focus-within, :hover) > a.product-step {
+  border-color: var(--fg);
+  background: var(--surface-2);
+}
+.iso-routes li > a.product-step:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+@media (max-width: 32rem) {
+  .iso-routes { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .iso-routes li > a.product-step { width: 100%; justify-content: flex-start; gap: .65rem; padding-inline: .875rem; }
+  .iso-routes li > a.product-step svg:last-child { margin-inline-start: auto; }
+}
+.iso-figure[data-size="panel"] figcaption { min-height: 0; }
+.iso-figure[data-size="panel"] figcaption :is(strong, span) { display: none; }
+.iso-tag { position: absolute; transform: translate(-50%, -100%); display: inline-flex; align-items: center; gap: .4rem; padding: .25rem .7rem; border: 1px solid var(--art-depth); border-radius: 999px; background: var(--art-paper); color: var(--art-ink); font: inherit; font-size: clamp(.7rem, 1.6vw, .85rem); font-weight: 600; white-space: nowrap; cursor: pointer; text-decoration: none; opacity: 0; transition: opacity .3s; }
+.iso-scene[data-live] ~ .iso-tag { opacity: 1; }
+.iso-tag svg { width: 1rem; height: 1rem; }
+.iso-tag:is(:hover, [aria-pressed="true"], [data-near="true"]) { background: var(--art-ink); color: var(--art-paper); }
+.iso-tag:focus-visible { outline: 3px solid var(--art-ink); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .iso-pin { transition: none; } }
+@media (forced-colors: active) { .iso-scene path { stroke: CanvasText; } }
+
+.guide-head > .guide-map {
+  width: min(110%, calc(100% + 2rem), calc(100vw - 1.25rem));
+  justify-self: center;
+  max-inline-size: 34rem;
+}
+.guide-map > button.iso-pin { font: inherit; font-size: .875rem; font-weight: 650; }
+.guide-tiles .guide-tile { inline-size: 8.25rem; max-inline-size: 100%; }
+@media (max-width: 46rem) {
+  .guide-head > .guide-map { max-inline-size: 22rem; }
+}
