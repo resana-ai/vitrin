@@ -1,0 +1,59 @@
+.manual {
+  container-type: inline-size;
+  margin-block: clamp(1.25rem, 3vw, 2.25rem);
+  border-block: 1px solid color-mix(in srgb, currentColor 17%, transparent);
+  padding-block: .65rem;
+  text-align: start;
+}
+.manual .title, .manual a, .manual details summary {
+  display: flex;
+  align-items: center;
+  gap: .58rem;
+  min-block-size: 2.75rem;
+  overflow-wrap: anywhere;
+  font-size: .91rem;
+  line-height: 1.65;
+  color: inherit;
+}
+.manual .title strong { font-size: 1rem; font-weight: 650; }
+.manual a, .manual details summary {
+  padding: .53rem .68rem;
+  cursor: pointer;
+  border-radius: .55rem;
+  text-decoration: none;
+  font-weight: 500;
+}
+.manual svg { flex-shrink: 0; }
+.manual .title { padding-inline-start: .65rem; }
+.manual .title a, .manual details summary span { margin-inline-start: auto; }
+.manual .title a { font-size: .82rem; width: auto; }
+.manual:dir(rtl) .title a svg { transform: scaleX(-1); }
+.manual .topics, .manual .links {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding-block: .45rem;
+  gap: .25rem;
+}
+.manual .links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.manual .topics a { background: color-mix(in srgb, currentColor 4%, transparent); }
+.manual a:hover, .manual details summary:hover {
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  color: inherit;
+}
+.manual :is(a, summary):focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+.manual details { padding-block: 0; border: none; }
+.manual details summary { list-style: none; justify-content: flex-start; }
+.manual details summary::-webkit-details-marker { display: none; }
+.manual details summary span { opacity: .8; font-variant-numeric: tabular-nums; }
+.manual details:not([open]) summary svg:first-child { transform: none; }
+.manual details[open] summary svg:last-child { transform: rotate(180deg); }
+@container (max-width: 31rem) {
+  .manual .topics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .manual .links { grid-template-columns: minmax(0, 1fr); }
+  .manual .title { flex-wrap: wrap; gap: .32rem; }
+  .manual .title strong { font-size: .92rem; }
+  .manual .topics a { font-size: .82rem; padding-inline: .5rem; }
+}
+@container (max-width: 15rem) {
+  .manual .topics { grid-template-columns: minmax(0, 1fr); }
+}
