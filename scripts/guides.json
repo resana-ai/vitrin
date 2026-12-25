@@ -1,0 +1,198 @@
+[
+ {
+  "id": "write-resume",
+  "en": [
+   "Write a résumé",
+   "You need a Resana account. Decide which language you will write first; the other can follow later.",
+   "Open Résumés, choose New résumé and give it a name. Fill in your details, jobs, education and skills. Dates are a year or a year and month, such as 2022-06.",
+   "The word Saved appears beside the language switch after each change. If it says Not saved, check your connection and press Try again. If the résumé was changed in another tab, choose which version to keep; the other stays in Versions."
+  ],
+  "fa": [
+   "نوشتن رزومه",
+   "حساب رسانا لازم دارید. مشخص کنید اول به کدام زبان می‌نویسید؛ زبان دیگر را بعداً هم می‌توانید اضافه کنید.",
+   "رزومه‌ها را باز کنید، «رزومهٔ جدید» را بزنید و برایش نام بگذارید. مشخصات، شغل‌ها، تحصیلات و مهارت‌ها را پر کنید. تاریخ به شکل سال یا سال-ماه است، مثل 2022-06.",
+   "بعد از هر تغییر، کنار انتخاب زبان «ذخیره شد» دیده می‌شود. اگر ذخیره نشد، اینترنت را بررسی کنید و دوباره امتحان کنید. اگر رزومه در تب دیگری تغییر کرده باشد، انتخاب می‌کنید کدام بماند و نسخهٔ دیگر در نسخه‌ها می‌ماند."
+  ]
+ },
+ {
+  "id": "import-file",
+  "en": [
+   "Read an existing résumé",
+   "Have a PDF, DOCX, JPG or PNG up to 10 MB, the ZIP that LinkedIn gives you, or the text itself.",
+   "Open Import, choose the kind and press Read. Check every item found, clear the ones that are wrong, and confirm. You can make a résumé from them in the same step.",
+   "Confirmed items appear in My facts and the rest wait under Waiting. If no text is found, the file may be a poor scan; paste the text instead."
+  ],
+  "fa": [
+   "خواندن رزومهٔ قبلی",
+   "فایل PDF، ‏DOCX، ‏JPG یا PNG تا ۱۰ مگابایت، فایل ZIP لینکدین یا خود متن را آماده کنید.",
+   "«وارد کردن اطلاعات» را باز کنید، نوع را انتخاب کنید و «خواندن» را بزنید. همه را بررسی کنید، تیک هرچه اشتباه است را بردارید و تأیید کنید. همان‌جا می‌توانید از آن‌ها رزومه هم بسازید.",
+   "هرچه تأیید کنید در «سوابق من» می‌آید و بقیه منتظر تأیید شما می‌ماند. اگر متنی پیدا نشد، شاید تصویر فایل واضح نباشد؛ متن را بچسبانید."
+  ]
+ },
+ {
+  "id": "confirm-facts",
+  "en": [
+   "Keep your facts right",
+   "Facts are your jobs, education, skills and results. The writing assistant uses only confirmed facts and the text of your résumé.",
+   "Open My facts. Add a fact yourself, or confirm and reject what was read from a file. Terms you always translate the same way go into the glossary.",
+   "A rejected fact is not used in writing. Deleting a fact does not change the text of any résumé."
+  ],
+  "fa": [
+   "سوابقتان را درست نگه دارید",
+   "سوابق یعنی شغل‌ها، تحصیلات، مهارت‌ها و نتیجه‌های شما. دستیار نوشتن فقط از سوابق تأییدشده و متن رزومه استفاده می‌کند.",
+   "سوابق من را باز کنید. خودتان سابقه اضافه کنید یا چیزهایی را که از فایل خوانده شده تأیید یا رد کنید. کلمه‌هایی را که همیشه یک‌جور ترجمه می‌کنید در واژه‌نامه بگذارید.",
+   "دستیار از سابقهٔ ردشده استفاده نمی‌کند. با حذف سابقه، متن هیچ رزومه‌ای عوض نمی‌شود."
+  ]
+ },
+ {
+  "id": "improve-line",
+  "en": [
+   "Improve a line",
+   "Write the line yourself first: what you did and what came of it.",
+   "Under the line, choose Suggest a rewrite. If a number is missing you are asked for it first. Read the suggestion, change it if you like, then accept or reject it.",
+   "Nothing changes until you accept. A suggestion with a claim that is not in your facts is not shown. If the assistant is unavailable, your own text stays as it is."
+  ],
+  "fa": [
+   "بهتر کردن یک جمله",
+   "اول خودتان بنویسید چه کرده‌اید و چه نتیجه‌ای داشت.",
+   "زیر همان خط، «پیشنهاد بازنویسی» را بزنید. اگر عددی کم باشد اول از شما پرسیده می‌شود. پیشنهاد را بخوانید، اگر خواستید تغییر دهید و بعد قبول یا رد کنید.",
+   "تا قبول نکنید چیزی عوض نمی‌شود. پیشنهادی که ادعایی بیرون از سوابق شما داشته باشد نشان داده نمی‌شود. اگر دستیار در دسترس نباشد، متن خودتان همان‌طور می‌ماند."
+  ]
+ },
+ {
+  "id": "check-resume",
+  "en": [
+   "Check a résumé",
+   "The résumé must be saved.",
+   "Open the résumé and choose Check. The score has four parts: contact details, dates, main sections and results. Press a finding to go to its place.",
+   "Correct the text and check again. The score comes from fixed rules, not from a judgement about you."
+  ],
+  "fa": [
+   "بررسی رزومه",
+   "رزومه باید ذخیره شده باشد.",
+   "رزومه را باز کنید و بررسی رزومه را بزنید. امتیاز چهار بخش دارد: ایمیل و تلفن، تاریخ‌ها، بخش‌های اصلی و نتیجهٔ کارها. روی هر مورد بزنید تا به جای آن بروید.",
+   "متن را درست کنید و دوباره بررسی کنید. امتیاز با قاعده‌های ثابت حساب می‌شود و قضاوتی دربارهٔ شما نیست."
+  ]
+ },
+ {
+  "id": "match-job",
+  "en": [
+   "Match a job",
+   "You need one résumé and the full text of the job. Links are not read. The free plan has five matches a month.",
+   "Open Match a job, paste the text and start. You see which requirements are covered, which may be and which are missing, and a copy of your résumé made for this job.",
+   "Accept or reject each suggested sentence. Your main résumé does not change. Add a missing skill to your facts only if you really have it."
+  ],
+  "fa": [
+   "تطبیق با آگهی",
+   "یک رزومه و متن کامل آگهی لازم دارید. لینک را نمی‌توانیم بخوانیم. طرح رایگان ماهی پنج تطبیق دارد.",
+   "تطبیق با آگهی را باز کنید، متن را بچسبانید و شروع کنید. می‌بینید از چیزهایی که آگهی خواسته، کدام در رزومه هست، کدام شاید باشد و کدام نیست. نسخه‌ای از رزومه هم برای همین شغل ساخته می‌شود.",
+   "هر جملهٔ پیشنهادی را قبول یا رد کنید. رزومهٔ اصلی تغییر نمی‌کند. مهارتی را که نیست فقط وقتی به سوابق اضافه کنید که واقعاً بلدید."
+  ]
+ },
+ {
+  "id": "write-letter",
+  "en": [
+   "Write a cover letter",
+   "You need a résumé and a job: one you matched before, or a new text.",
+   "Open Cover letters, choose the job, language, tone and length, and press Write. Edit the text, then save it or copy it.",
+   "Vitrin sends the letter to nobody. A saved letter stays under My letters, and you can download it as a PDF. Text you have not saved is lost when you leave the page."
+  ],
+  "fa": [
+   "نوشتن نامه",
+   "یک رزومه و یک آگهی لازم دارید: آگهی‌ای که قبلاً تطبیق داده‌اید یا متن یک آگهی جدید.",
+   "نامه‌ها را باز کنید، شغل، زبان، لحن و اندازه را انتخاب کنید و نوشتن نامه را بزنید. متن را ویرایش کنید و بعد ذخیره یا کپی کنید.",
+   "ویترین نامه را برای کسی نمی‌فرستد. نامهٔ ذخیره‌شده در «نامه‌های من» می‌ماند و می‌توانید PDF آن را دانلود کنید. متنی که ذخیره نکنید، با بستن صفحه از بین می‌رود."
+  ]
+ },
+ {
+  "id": "make-file",
+  "en": [
+   "Make a PDF or Word file",
+   "The résumé should have text in the language of the file.",
+   "Open Files, choose the résumé, PDF, Word or plain text, the language and the paper size, then make the file and download it.",
+   "Each file is a copy of that moment. Make a new one after you change the résumé. A note appears if part of the text cannot be read by machines."
+  ],
+  "fa": [
+   "ساختن فایل PDF یا Word",
+   "رزومه باید به زبان فایل متن داشته باشد.",
+   "فایل‌ها را باز کنید، رزومه، نوع فایل، زبان و اندازهٔ کاغذ را انتخاب کنید، فایل را بسازید و دانلود کنید.",
+   "هر فایل، رزومه را در همان لحظه نشان می‌دهد. بعد از تغییر رزومه فایل جدید بسازید. اگر نرم‌افزارها نتوانند بخشی از متن را بخوانند، کنار فایل نوشته می‌شود."
+  ]
+ },
+ {
+  "id": "share-link",
+  "en": [
+   "Send a link",
+   "Up to three links can be open at once. A link lasts one day, a week or 30 days.",
+   "Choose a résumé and expiry in Share links. Preview the recipient’s copy. Set PDF downloads and contact visibility separately. Enabling downloads alone keeps your email and phone hidden.",
+   "Copy the link when you create it. The list shows visits and lets you revoke access. Anyone who already downloaded a copy can keep that copy."
+  ],
+  "fa": [
+   "فرستادن لینک",
+   "هم‌زمان حداکثر سه لینک باز دارید. مهلت لینک یک روز، یک هفته یا ۳۰ روز است.",
+   "در «لینک‌ها» رزومه و مهلت را انتخاب کنید. پیش‌نمایش گیرنده را ببینید. اجازهٔ دانلود پی‌دی‌اف و نمایش اطلاعات تماس جدا هستند. با فعال کردن دانلود به‌تنهایی، ایمیل و تلفن پنهان می‌مانند.",
+   "هنگام ساخت، آدرس را کپی کنید. تعداد بازدید و گزینهٔ بستن لینک در فهرست است. با بستن لینک، فایل‌هایی که پیش‌تر دانلود شده‌اند از دستگاه گیرنده پاک نمی‌شوند."
+  ]
+ },
+ {
+  "id": "send-by-email",
+  "en": [
+   "Email a reviewed résumé",
+   "Email delivery must be enabled in Core. You can send up to ten messages per day. Recipients can see your contact details on a link valid for 30 days.",
+   "In Share links, open Email. Choose a résumé, enter one address, subject and message, then review the version and PDF setting. If you set a password, give it to the recipient separately. Confirm to send the reviewed version.",
+   "Check delivery in Sent emails. If sending is disabled, create a share link with your preferred visibility. To stop future access, revoke the emailed link."
+  ],
+  "fa": [
+   "فرستادن نسخهٔ بازبینی‌شده با ایمیل",
+   "ارسال ایمیل باید در رسانا فعال باشد. در هر روز تا ده پیام می‌فرستید. لینک برای ۳۰ روز معتبر است و گیرنده اطلاعات تماس شما را می‌بیند.",
+   "در «لینک‌ها»، ایمیل را باز کنید. رزومه را انتخاب کنید و یک نشانی، موضوع و متن بنویسید. شمارهٔ نسخه و اجازهٔ دانلود را ببینید. اگر رمز گذاشته‌اید، آن را جداگانه بدهید. با تأیید شما همین نسخه ارسال می‌شود.",
+   "وضعیت را در ایمیل‌های ارسالی ببینید. اگر ارسال فعال نیست، لینک اشتراک با دسترسی دلخواه بسازید. برای قطع دسترسی بعدی، لینک ایمیل را ببندید."
+  ]
+ },
+ {
+  "id": "publish-page",
+  "en": [
+   "Publish your page",
+   "Choose an address of 3 to 30 English letters, numbers or hyphens, and the résumé to show.",
+   "Open My page, choose who can see it, save and publish. Turn on messages to hear from visitors. Badges start private. In Badges, choose the credentials to show and save before moving to the next page. Each save affects only the visible list. If a credential changes, reload and check it again.",
+   "Email and phone are never on the page. Later changes to the résumé appear after you publish again. Close the page at any time."
+  ],
+  "fa": [
+   "انتشار صفحه",
+   "آدرسی با ۳ تا ۳۰ حرف انگلیسی، عدد یا خط تیره و رزومه‌ای را که دیده شود انتخاب کنید.",
+   "در «صفحهٔ من» مخاطبان را انتخاب کنید، تنظیمات را ذخیره کنید و صفحه را منتشر کنید. برای دریافت پیام، «گرفتن پیام» را روشن کنید. نشان‌ها در ابتدا خصوصی‌اند. در «نشان‌ها» گواهی‌های دلخواه را انتخاب کنید و پیش از رفتن به صفحهٔ بعد ذخیره کنید. فقط فهرست همین صفحه تغییر می‌کند. اگر گواهی تغییر کرد، صفحه را دوباره بارگیری و انتخاب‌ها را بررسی کنید.",
+   "ایمیل و تلفن هیچ‌وقت در صفحه نیست. تغییرات بعدی رزومه با انتشار دوباره دیده می‌شود. هر وقت بخواهید صفحه را ببندید."
+  ]
+ },
+ {
+  "id": "take-or-delete-data",
+  "en": [
+   "Take or delete your data",
+   "You must be signed in. Deleting cannot be undone.",
+   "Open My account. Download everything Vitrin keeps about you as one JSON file, or delete it all.",
+   "Deleting closes your links and page and removes your résumés, facts and files. Your Resana account stays. One deleted résumé can be restored from the trash for 30 days."
+  ],
+  "fa": [
+   "دانلود یا حذف اطلاعات",
+   "باید وارد حساب شده باشید. اطلاعات بعد از حذف برنمی‌گردد.",
+   "حساب من را باز کنید. هر چیزی را که ویترین از شما نگه می‌دارد در یک فایل JSON دانلود کنید یا همه را حذف کنید.",
+   "با حذف، لینک‌ها و صفحه بسته و رزومه‌ها، سوابق و فایل‌ها پاک می‌شود. حساب رسانا می‌ماند. رزومه‌ای را که تکی حذف کرده‌اید تا ۳۰ روز می‌توانید از سطل زباله برگردانید."
+  ]
+ },
+ {
+  "id": "other-products",
+  "en": [
+   "Work with the other Resana products",
+   "Each link appears only when that product is connected here.",
+   "From a job in Jaryan, open Match a job: the job is already filled in. In My facts, add the skills of a step you finished in Masir. In Files, choose Send to Jooya beside a PDF or Word file. Under My page, choose which credentials from Tik and Tavan are shown.",
+   "Nothing is added, sent or shown without your click. Jooya asks you again before it keeps the file. Practice interviews from Tajrobe never appear in Vitrin."
+  ],
+  "fa": [
+   "کار با محصولات دیگر رسانا",
+   "هر لینک فقط وقتی دیده می‌شود که آن محصول اینجا وصل باشد.",
+   "از آگهی در جریان به تطبیق با آگهی بروید؛ آگهی از قبل انتخاب شده است. در سوابق من، مهارت‌های قدمی را که در مسیر تمام کرده‌اید اضافه کنید. در فایل‌ها، کنار فایل PDF یا ‏Word ارسال به جویا را بزنید. در صفحهٔ من انتخاب کنید کدام گواهی تیک و توان دیده شود.",
+   "بدون کلیک شما چیزی اضافه، ارسال یا نشان داده نمی‌شود. جویا قبل از نگه داشتن فایل دوباره از شما می‌پرسد. تمرین‌های تجربه هیچ‌وقت در ویترین نمی‌آید."
+  ]
+ },
+{"id":"copilot-permissions","en":["Review access to career facts","Sign in to Resana. Only Resana Copilot can request these permissions for Vitrin.","Choose whether Copilot may read facts, propose changes or read résumé text for an import. Before approving a change, check the exact wording. Confirm one pending fact at a time.","If the fact changes, read it again and make a new decision. Upload files and choose which imports to apply in Vitrin. Revoke access in your Resana account."],"fa":["بررسی دسترسی به سوابق","وارد رسانا شوید. فقط دستیار رسانا می‌تواند این دسترسی‌ها را برای ویترین درخواست کند.","مشخص کنید دستیار اجازه دارد سوابق را بخواند، تغییری پیشنهاد دهد یا متن رزومه را برای ورود اطلاعات بخواند. پیش از تأیید، متن را دقیق بررسی کنید. هر بار فقط یک سابقهٔ در انتظار را تأیید کنید.","اگر سابقه تغییر کرد، آن را دوباره بخوانید و تصمیم بگیرید. بارگذاری فایل و انتخاب موارد برای ثبت نهایی در ویترین با خودتان است. دسترسی را در حساب رسانا لغو کنید."]}
+]
