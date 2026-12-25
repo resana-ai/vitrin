@@ -1,0 +1,962 @@
+@import "tailwindcss";
+@import "@resana/ui/styles.css";
+@import "@resana/ui/iso.css";
+@import "@resana/ui/refine.css";
+
+/* Product-specific utilities go below; tokens and components come from @resana/ui. */
+
+/* Resana Shared. Keep the product tokens and separate the workspace from its navigation. */
+.landing-top {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 1rem;
+  border-bottom: 1px solid var(--line);
+}
+.landing-top > :last-child {
+  margin-inline-start: auto;
+}
+.product-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.14fr);
+  align-items: center;
+  gap: 4%;
+  padding-block: clamp(2rem, 5vw, 5rem);
+}
+.product-copy {
+  display: grid;
+  gap: 1.5rem;
+  justify-items: start;
+  min-width: 0;
+}
+.product-copy h1 {
+  font-size: clamp(2.2rem, 4vw, 3.8rem);
+  font-weight: 850;
+  line-height: 1.38;
+  text-wrap: balance;
+}
+.product-copy p {
+  font-size: clamp(1rem, 1.4vw, 1.2rem);
+  color: var(--muted);
+  line-height: 1.95;
+  text-wrap: pretty;
+  max-width: 48ch;
+}
+.product-copy :is(a, button) {
+  min-height: 46px;
+}
+.product-figure {
+  display: grid;
+  justify-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  min-width: 0;
+  border-radius: 1.25rem;
+}
+.product-figure:focus-visible {
+  outline: 3px solid var(--product-fg);
+  outline-offset: 5px;
+}
+.product-scene {
+  width: 100%;
+  max-width: 39rem;
+  overflow: visible;
+}
+.product-figure > span {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 0.94rem;
+  color: var(--product-fg);
+}
+.product-figure:is(:focus-visible, :hover) > span {
+  text-decoration: underline;
+  text-underline-offset: 0.32em;
+}
+.workspace-intro {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 1.75rem;
+  padding-bottom: 1.25rem;
+}
+.workspace-intro > [data-slot="page-header"] {
+  flex: 1;
+  padding: 0;
+  min-width: 0;
+}
+.workspace-intro h1 {
+  line-height: 1.45;
+  font-weight: 850;
+  font-size: clamp(1.6rem, 2.45vw, 2.45rem);
+}
+.workspace-intro .product-figure {
+  width: 10.5rem;
+  flex-shrink: 0;
+  gap: 0.2rem;
+}
+.workspace-intro .product-figure > span {
+  font-size: 0.81rem;
+}
+.motion-page [data-slot="card"] {
+  border-radius: 1rem;
+}
+.chrome-scope a[aria-current="page"] {
+  box-shadow: inset -3px 0 var(--product);
+}
+@media (max-width: 46rem) {
+  .product-hero {
+    grid-template-columns: 1fr;
+    gap: 1.7rem;
+    padding-block: 2rem;
+  }
+  .product-copy {
+    gap: 1rem;
+  }
+  .product-copy h1 {
+    font-size: clamp(1.95rem, 8vw, 2.45rem);
+  }
+  .product-figure .product-scene {
+    max-width: 21rem;
+  }
+  .workspace-intro {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .workspace-intro .product-figure {
+    width: auto;
+    display: inline-flex;
+  }
+  .workspace-intro .product-figure .product-scene {
+    width: 4rem;
+  }
+  .workspace-intro > [data-slot="page-header"] {
+    min-width: 100%;
+  }
+}
+.scene-stage {
+  position: relative;
+  width: 100%;
+  max-width: 39rem;
+}
+.scene-stage .product-scene {
+  display: block;
+}
+.scene-hotspot {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 48%;
+  width: 43%;
+  cursor: pointer;
+  border-radius: 1.5rem;
+  color: var(--frame);
+}
+.scene-hotspot:first-of-type {
+  top: 23%;
+  left: 11%;
+}
+.scene-hotspot:last-of-type {
+  top: 32%;
+  right: 4%;
+  width: 37%;
+}
+.scene-hotspot > svg {
+  position: absolute;
+  width: 2.8rem;
+  height: 2.8rem;
+  padding: 0.6rem;
+  border: 1.8px solid var(--frame);
+  border-radius: 100%;
+  background: #fff;
+  box-shadow: 0 3px 0 var(--frame);
+}
+.scene-hotspot:first-of-type > svg {
+  left: 2%;
+  top: 14%;
+}
+.scene-hotspot:last-of-type > svg {
+  right: 0;
+  bottom: 17%;
+}
+.scene-hotspot[aria-pressed="true"] > svg {
+  background: var(--frame);
+  color: #fff;
+  box-shadow: 0 0 0 0.27rem color-mix(in srgb, var(--product) 52%, transparent);
+}
+.scene-hotspot:hover > svg,
+.scene-hotspot:focus-visible > svg {
+  outline: 4px solid var(--product);
+  outline-offset: 2px;
+}
+.product-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-size: 0.94rem;
+  color: var(--product-fg);
+  font-weight: 750;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+}
+.product-step:hover {
+  border-color: currentColor;
+}
+.product-step:focus-visible,
+.scene-hotspot:focus-visible {
+  outline-offset: 4px;
+  outline: 3px solid var(--product-fg);
+}
+.product-figure figcaption {
+  display: grid;
+  gap: 0.35rem;
+  justify-items: center;
+  text-align: center;
+}
+.product-figure figcaption p {
+  font-size: 0.93rem;
+  color: var(--muted);
+  line-height: 1.65;
+}
+.scene-art {
+  transform-origin: center;
+  transform-box: fill-box;
+}
+.product-figure[data-step="0"] .art-first,
+.product-figure[data-step="1"] .art-second {
+  filter: drop-shadow(0 5px 6px color-mix(in srgb, var(--product) 16%, transparent));
+}
+@keyframes figure-hover {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+@keyframes figure-trace {
+  to {
+    stroke-dashoffset: -44;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scene-art {
+    animation: figure-hover 4.7s ease-in-out infinite;
+    transition: translate 0.32s ease;
+  }
+  .art-second {
+    animation-delay: -2.35s;
+  }
+  .product-scene > path[stroke-dasharray] {
+    animation: figure-trace 4s linear infinite;
+  }
+  .product-figure[data-step="0"] .art-first,
+  .product-figure[data-step="1"] .art-second {
+    translate: 0 -8px;
+  }
+  .product-figure:is(:focus-within, :hover, [data-pinned="true"]) .scene-art {
+    animation-play-state: paused;
+  }
+}
+@media (max-width: 46rem) {
+  .scene-stage {
+    max-width: 21rem;
+  }
+  .scene-hotspot:first-of-type > svg {
+    left: -6%;
+  }
+  .scene-hotspot:last-of-type > svg {
+    right: -5%;
+  }
+}
+
+/* Topographic lines trace the invitation path without covering the text or interactive art. */
+.product-hero {
+  position: relative;
+  isolation: isolate;
+  gap: 4%;
+}
+.product-hero::before {
+  position: absolute;
+  content: "";
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: repeating-radial-gradient(
+    ellipse 62% 44% at 49% 33%,
+    transparent 0 31px,
+    currentColor 31.4px 32px,
+    transparent 32.4px 45px
+  );
+  mask-image:
+    linear-gradient(125deg, transparent 26%, #000 40%, transparent 62%), linear-gradient(0deg, #000, transparent 28%);
+  opacity: 0.038;
+}
+.product-copy h1 {
+  font-size: clamp(2.65rem, 4.45vw, 4.4rem);
+  line-height: 1.25;
+  font-weight: 740;
+}
+.product-copy h1:lang(en) {
+  letter-spacing: -0.055em;
+  line-height: 1.1;
+  font-weight: 600;
+}
+.product-copy h1:lang(fa) {
+  line-height: 1.36;
+  letter-spacing: normal;
+}
+.product-copy [data-slot="button"],
+.landing-top [data-slot="button"] {
+  border-radius: 999px;
+}
+.product-guide {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  align-items: start;
+  gap: 8%;
+  padding-block: clamp(2.4rem, 5vw, 5.5rem);
+  border-block: 1px solid var(--line);
+  margin-bottom: 2rem;
+}
+.product-guide h2 {
+  font-size: clamp(1.7rem, 2.8vw, 2.8rem);
+  font-weight: 730;
+  line-height: 1.42;
+  text-wrap: balance;
+}
+.product-guide p {
+  line-height: 1.93;
+  color: var(--muted);
+}
+.product-guide > div:first-child {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+.product-guide > div:first-child a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 700;
+  color: var(--product-fg);
+  padding-block: 0.45rem;
+}
+.product-guide > div:first-child a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.4rem;
+}
+.product-guide details {
+  border-bottom: 1px solid var(--line);
+}
+.product-guide summary {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 1.08rem;
+  font-weight: 670;
+  cursor: pointer;
+  list-style: none;
+  padding-block: 1.15rem;
+}
+.product-guide summary::-webkit-details-marker {
+  display: none;
+}
+.product-guide summary > svg:first-child {
+  color: var(--product-fg);
+  width: 1.45rem;
+  height: 1.45rem;
+}
+.product-guide summary > svg:last-child {
+  margin-inline-start: auto;
+  width: 1.1rem;
+}
+.product-guide details[open] summary > svg:last-child {
+  transform: rotate(45deg);
+}
+.product-guide details p {
+  padding-inline-start: 2.45rem;
+  padding-bottom: 1.25rem;
+}
+.product-guide + ul,
+.product-guide + section {
+  border-top: 0;
+}
+[data-theme="dark"] .product-hero::before {
+  opacity: 0.1;
+}
+[data-theme="dark"] .product-hero .product-scene {
+  filter: none;
+}
+[data-theme="dark"] .product-hero .scene-hotspot[aria-pressed="true"] > svg {
+  color: var(--bg);
+  background: white;
+}
+@media (max-width: 46rem) {
+  .product-copy h1 {
+    font-size: clamp(2rem, 8vw, 2.6rem);
+  }
+  .product-guide {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+  .product-guide summary {
+    font-size: 1rem;
+  }
+  .product-hero {
+    gap: 1.5rem;
+  }
+}
+
+@media (max-width: 46rem) {
+  .feature-menu-trigger {
+    padding-inline: 0.45rem;
+    min-height: 2.5rem;
+  }
+  .landing-top {
+    gap: 0.55rem;
+  }
+  .workspace-header { grid-template-columns: minmax(0, 1fr) auto; }
+  .workspace-tools > div:last-child { gap: 0; }
+  .workspace-tools { padding-inline: .25rem .5rem; }
+  .workspace-tools > div:last-child > button,
+  .workspace-tools .feature-menu-trigger,
+  .workspace-brand > button {
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    flex-shrink: 0;
+    padding-inline: 0;
+  }
+  .workspace-brand { padding-inline-start: .25rem; gap: .25rem; }
+  .workspace-brand > div:last-child { gap: .4rem; }
+  .workspace-brand > div:last-child > svg { inline-size: clamp(1.5rem, 8vw, 2.25rem); block-size: auto; }
+  .workspace-brand p:first-child { font-size: .9rem; }
+  .workspace-brand p + p { font-size: .7rem; }
+  .workspace-nav-search input { font-size: 1rem; }
+  .landing-top > :last-child { gap: 0; }
+  .landing-top :is(button, a[data-slot="button"]) {
+    min-inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+  }
+}
+/* Keep the workspace name accessible here, with its full title in the drawer. */
+@media (max-width: 27rem) {
+  .workspace-header[data-assistant] .workspace-brand > div:last-child { gap: 0; }
+  .workspace-header[data-assistant] .workspace-brand > div:last-child > div {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (max-width: 23rem) {
+  .workspace-brand > div:last-child { gap: 0; }
+  .workspace-brand > div:last-child > div,
+  .landing-top > a:first-child > div {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* Help centre */
+.guide-browser .iso-scene:not([data-live]) ~ .iso-pin,
+#resource-map .iso-scene:not([data-live]) ~ .iso-pin {
+  visibility: hidden;
+}
+.guide-browser {
+  display: grid;
+  grid-template-columns: 16.5rem minmax(0, 1fr);
+  gap: clamp(1rem, 4vw, 4rem);
+}
+.guide-browser aside {
+  position: sticky;
+  top: 1rem;
+  align-self: start;
+  padding-block: 1.7rem;
+  padding-inline-end: 1.25rem;
+  border-inline-end: 1px solid var(--line);
+}
+.guide-search {
+  display: flex;
+  gap: 0.55rem;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 0.7rem;
+  padding: 0.7rem;
+}
+.guide-search button {
+  display: grid;
+  place-items: center;
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  margin: -0.65rem;
+  margin-inline-start: 0;
+  border-radius: 0.6rem;
+}
+.guide-search:focus-within {
+  outline: 2px solid var(--product-fg);
+}
+.guide-search input {
+  min-width: 0;
+  width: 100%;
+  outline: none;
+  font-size: 0.94rem;
+}
+/* The guide already provides its own localized, keyboard-accessible Clear button. */
+.guide-search input::-webkit-search-cancel-button {
+  display: none;
+}
+.guide-search kbd {
+  font-size: 0.75rem;
+  padding: 0.08rem 0.33rem;
+  border: 1px solid var(--line);
+  border-radius: 0.27rem;
+}
+.guide-browser details {
+  padding-block: 0.8rem;
+  border-bottom: 1px solid var(--line);
+}
+.guide-browser summary,
+.guide-browser details a {
+  min-block-size: 2.75rem;
+  overflow-wrap: anywhere;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.93rem;
+  padding: 0.62rem;
+  border-radius: 0.62rem;
+  cursor: pointer;
+}
+.guide-browser summary {
+  justify-content: space-between;
+  font-weight: 750;
+}
+.guide-browser summary::-webkit-details-marker {
+  display: none;
+}
+.guide-browser details a {
+  color: var(--muted);
+}
+.guide-browser details a:hover {
+  background: var(--surface-2);
+}
+.guide-browser details a[aria-current] {
+  background: var(--product-soft);
+  color: var(--product-fg);
+}
+.guide-browser details svg {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+}
+.guide-browser details:not([open]) summary svg {
+  transform: rotate(90deg);
+}
+.guide-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  padding-block: 2.4rem;
+  border-bottom: 1px solid var(--line);
+}
+.guide-head h1 {
+  font-weight: 740;
+  font-size: clamp(1.85rem, 3vw, 2.85rem);
+  margin-block: 1rem;
+  line-height: 1.46;
+  text-wrap: balance;
+}
+.guide-browser p {
+  font-size: 1rem;
+  line-height: 1.95;
+  color: var(--muted);
+  max-width: 64ch;
+}
+#guide-steps {
+  margin-block-start: 2rem;
+  scroll-margin-top: 1rem;
+}
+.guide-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+.guide-tiles:has(> :nth-child(4):last-child) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.guide-tiles button {
+  overflow-wrap: anywhere;
+  display: grid;
+  gap: 0.45rem;
+  place-items: center;
+  align-content: start;
+  cursor: pointer;
+  font-size: 0.92rem;
+  font-weight: 650;
+  border: 1px solid var(--line);
+  padding: 1.15rem 0.5rem;
+  border-radius: 0.98rem;
+}
+.guide-tiles button[aria-pressed="true"],
+.guide-tiles button:hover {
+  background: var(--product-soft);
+  color: var(--product-fg);
+  border-color: currentColor;
+}
+.guide-browser :is(summary, a, button, #instructions):focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+.guide-browser #instructions {
+  scroll-margin-block: 1rem;
+  border-radius: 0.5rem;
+  padding-inline: 0.5rem;
+}
+.guide-browser article {
+  padding-block: 1.7rem;
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+.guide-browser article h2 {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+[data-theme="dark"] .guide-head .product-scene {
+  filter: none;
+}
+.scene-hotspot > span {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  font-size: 0.82rem;
+  font-weight: 720;
+  line-height: 1.65;
+  color: var(--fg);
+  white-space: nowrap;
+}
+.scene-hotspot:first-of-type > span {
+  left: 0;
+  top: -21%;
+}
+.scene-hotspot:last-of-type > span {
+  right: 0;
+  bottom: -10%;
+}
+.scene-hotspot > span::after {
+  content: "";
+  position: absolute;
+  width: 1px;
+  height: 1.1rem;
+  background: var(--muted);
+}
+.scene-hotspot:first-of-type > span::after {
+  left: 1.5rem;
+  top: 100%;
+}
+.scene-hotspot:last-of-type > span::after {
+  right: 1.4rem;
+  bottom: 100%;
+}
+.scene-hotspot:is(:hover, :focus-visible, [aria-pressed="true"]) > span {
+  color: var(--product-fg);
+  text-decoration: underline;
+  text-underline-offset: 0.33rem;
+}
+@media (max-width: 52rem) {
+  .guide-browser {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .guide-browser aside {
+    position: static;
+    padding-inline: 0;
+    border: 0;
+    padding-block: 1rem 0;
+  }
+  .guide-browser aside nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem;
+  }
+  .guide-browser aside details:only-child {
+    grid-column: 1/-1;
+  }
+  .guide-browser aside details a,
+  .guide-browser summary {
+    font-size: 0.82rem;
+    padding: 0.5rem 0.12rem;
+  }
+  .guide-head {
+    grid-template-columns: 1fr;
+    justify-items: start;
+    padding-block: 1.65rem;
+  }
+  .guide-head .product-scene {
+    width: min(17rem, 100%);
+    justify-self: center;
+  }
+  .guide-tiles button {
+    font-size: 0.79rem;
+    padding: 0.72rem 0.35rem;
+  }
+  .scene-hotspot > span {
+    font-size: 0.73rem;
+  }
+  .scene-hotspot:first-of-type > span {
+    left: -12%;
+    top: -28%;
+  }
+  .scene-hotspot:last-of-type > span {
+    right: -12%;
+    bottom: -15%;
+  }
+}
+
+/* Signed-in workflow preview. The URL carries only the chosen playbook and its public settings. */
+.copilot-review {
+  margin-block: 1.25rem;
+  padding-block: 1rem;
+  border-block: 1px solid var(--line);
+  font-size: .875rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .85rem 1rem;
+  line-height: 1.6;
+}
+.copilot-review :is(.review-controls, .review-details, ol, li, strong, a) {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  min-width: 0;
+}
+.copilot-review :is(.review-controls, .review-details, ol) { flex-wrap: wrap; }
+.copilot-review svg { flex: none; width: 1.12rem; height: 1.12rem; }
+.copilot-review :is(.review-choice, a) {
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: .55rem;
+  padding: .5rem .8rem;
+  max-width: 100%;
+}
+.copilot-review .review-choice {
+  position: relative;
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .75rem;
+  min-width: 0;
+  color: var(--fg);
+  background: var(--surface);
+}
+.copilot-review .review-choice:hover { border-color: var(--fg); }
+.copilot-review .review-selection { overflow-wrap: anywhere; }
+/* Let long labels wrap while preserving the operating system's picker and keyboard. */
+.copilot-review select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 1rem;
+}
+.copilot-review :is(.review-choice:focus-within, a:focus-visible) {
+  outline: 2px solid var(--fg);
+  outline-offset: 3px;
+}
+.copilot-review a {
+  grid-column: 2;
+  grid-row: 1;
+  justify-content: center;
+  background: var(--fg);
+  color: var(--surface);
+  font-weight: 600;
+}
+.copilot-review a:hover { text-decoration: underline; text-underline-offset: .2rem; }
+.copilot-review:dir(rtl) a svg { transform: scaleX(-1); }
+.copilot-review .review-details {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  color: var(--muted);
+  font-size: .8125rem;
+  line-height: 1.7;
+  justify-content: space-between;
+}
+.copilot-review ol { margin: 0; list-style: none; padding: 0; gap: .5rem 1.25rem; }
+.copilot-review li { align-items: flex-start; overflow-wrap: anywhere; }
+.copilot-review b {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.4rem;
+  height: 1.4rem;
+  background: var(--surface-2);
+  color: var(--fg);
+  border-radius: 50%;
+}
+@media (max-width: 42rem) {
+  .copilot-review { display: flex; flex-direction: column; align-items: stretch; }
+  .copilot-review :is(.review-controls, ol) { display: grid; grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Section shortcuts keep the page actions first. Mobile puts the controls beside the scene. */
+html[data-product] .workspace-intro.section-intro > .product-figure[data-expanded="false"] {
+  width: min(38%, 18rem);
+}
+@media (prefers-reduced-motion: reduce) {
+  .section-intro .product-scene * { animation: none; transition: none; }
+}
+@media (max-width: 46rem) {
+  html[data-product] .workspace-intro.section-intro > .product-figure[data-expanded="false"] {
+    width: 100%;
+    max-width: 25rem;
+    grid-template-columns: minmax(0, 45%) minmax(0, 55%);
+    grid-template-rows: auto auto;
+    gap: 0;
+    align-items: center;
+  }
+  .section-intro [data-expanded="false"] .scene-stage { grid-column: 1; grid-row: 1 / 3; }
+  .section-intro [data-expanded="false"] figcaption { grid-column: 2; grid-row: 2; }
+  .section-intro [data-expanded="false"] .scene-zoom {
+    position: static;
+    grid-column: 2;
+    grid-row: 1;
+    align-self: end;
+    justify-self: center;
+  }
+  .section-intro [data-expanded="false"] .product-step { font-size: .76rem; padding: .3rem .42rem; gap: .32rem; }
+  .section-intro .product-step svg { flex-shrink: 0; }
+  .section-intro [data-expanded="false"] .scene-hotspot > svg { width: 1.8rem; height: 1.8rem; padding: .3rem; }
+  .section-intro [data-expanded="false"] .scene-hotspot:first-of-type > svg { left: 0; }
+}
+
+/* Review actions use the workspace's real read-only Copilot workflows. */
+.copilot-tasks {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .4rem 1rem;
+  padding: .85rem clamp(1rem, 2vw, 2rem);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  color: var(--fg);
+  font-size: .82rem;
+}
+.copilot-tasks :is(.task-heading, strong, .task-links, a) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .4rem;
+}
+.copilot-tasks .task-heading { gap: .45rem 1rem; flex: 1 1 18rem; }
+.copilot-tasks strong { font-weight: 650; }
+.copilot-tasks svg { width: 1rem; height: 1rem; stroke-width: 1.6; }
+.copilot-tasks a {
+  color: inherit;
+  font-size: .78rem;
+  border: 1px solid var(--border);
+  padding: .42rem .64rem;
+  border-radius: .5rem;
+  min-height: 2.25rem;
+  text-decoration: none;
+  justify-content: center;
+}
+.copilot-tasks a:is(:focus-visible, :hover) { border-color: var(--fg); background: var(--surface-2); }
+.copilot-tasks p { flex-basis: 100%; color: var(--muted); font-size: .76rem; line-height: 1.65; }
+@media (max-width: 42rem) {
+  .copilot-tasks .task-links { width: 100%; }
+  .copilot-tasks a { flex: 1 1 5.2rem; min-height: 2.6rem; padding: .3rem; gap: .15rem; }
+  .copilot-tasks a svg { display: none; }
+}
+
+/* The interactive scene at the head of a section. */
+.workspace-intro > .iso-figure { width: min(40%, 19rem); flex-shrink: 0; }
+@media (max-width: 46rem) { .workspace-intro > .iso-figure { width: 100%; max-width: 21rem; margin-inline: auto; } }
+.product-copy :is(a, button) { border-radius: 999px; }
+form:has(select[name="format"] option[value="tex"]:checked) [data-tex-hint] { display: block; }
+@media (max-width: 46rem) {
+  .landing-top { gap: .35rem; }
+  .landing-top [data-slot="button"] { padding-inline: .7rem; font-size: .82rem; }
+}
+
+/* A public résumé page keeps the look its owner chose, whatever the visitor's own setting is. */
+[data-page-theme="dark-blue"] {
+  --bg: #0b1428;
+  --surface: #101b34;
+  --surface-2: #17243f;
+  --line: #22304d;
+  --line-strong: #33436a;
+}
+
+/* Section headers with a scene: the actions stay under the title, not between the title and the picture. */
+.workspace-intro > [data-slot="page-header"] > :last-child { flex-direction: column; align-items: flex-start; }
+/* Estedad's tabular digits leave gaps around separators, so Persian numbers keep their natural widths. */
+:is(html[lang="fa"], html[lang^="fa-"]) * { font-variant-numeric: normal; }
+.guide-tile { width: 7.5rem; max-width: 100%; height: auto; }
+
+/* Paper keeps its own ink: a résumé is read and printed dark on white, whatever the theme around it. */
+.cv-paper {
+  background: #ffffff;
+  color: #171717;
+}
+.cv-paper .cv-soft {
+  color: #525252;
+}
+.cv-paper .cv-rule {
+  border-color: #d4d4d4;
+}
+
+/* the shared display spacing closes the word spaces of small headings */
+html:lang(en) h3,
+html:lang(en) h2.font-semibold {
+  letter-spacing: -0.01em;
+}
+
+/* Leave room for the workspace preview while keeping the product name accessible. */
+@media (max-width: 47.999rem) {
+  .landing-top [data-public-assistant] {
+    inline-size: 2.75rem;
+    min-block-size: 2.75rem;
+    padding-inline: 0;
+  }
+}
+@media (max-width: 26rem) {
+  .landing-top:has([data-public-assistant]) { gap: .25rem; }
+  .landing-top:has([data-public-assistant]) > a:first-child {
+    flex: 1 1 auto;
+    min-inline-size: 2.25rem;
+    gap: 0;
+  }
+  .landing-top:has([data-public-assistant]) > a:first-child > div {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .landing-top:has([data-public-assistant]) a[data-slot="button"] { padding-inline: .375rem; }
+}
+@media (max-width: 21rem) {
+  .landing-top:has([data-public-assistant]) { gap: 0; }
+}
