@@ -1,0 +1,49 @@
+# frozen_string_literal: true
+
+require "json"
+
+product = JSON.parse(File.read(File.join(__dir__, "product.json"))).fetch("chart")
+raise "Invalid chart identifier" unless /\A[a-z0-9-]+\z/.match?(product)
+
+Vagrant.configure("2") do |config|
+  config.vm.box = "bento/ubuntu-24.04"
+  config.vm.box_version = "202510.26.0"
+  config.vm.box_check_update = false
+  config.vm.hostname = "#{product}-lab"
+  config.vm.boot_timeout = 720
+  config.ssh.forward_agent = false
+  config.vm.synced_folder ".", "/vagrant", disabled: true
+
+  config.vm.provider "virtualbox" do |vm|
+    vm.memory = 2048
+    vm.cpus = 2
+  end
+
+  config.vm.provider "qemu" do |vm, guest|
+    guest.vm.box = "debian/bookworm64"
+    guest.vm.box_version = "12.20260519.1"
+    vm.arch = "x86_64"
+    vm.memory = "1200M"
+    vm.smp = "1"
+    vm.ssh_host = "127.0.0.1"
+    vm.ssh_auto_correct = true
+    vm.qemu_bin = ["bash", File.join(__dir__, "lab/qemu.sh")]
+    # Debian's boot loader needs a graphics adapter even without a window.
+    vm.other_default = %w[-parallel none -monitor none -display none -vga std]
+    if ENV["RESANA_LAB_TCG"] == "1"
+      vm.machine = "q35,accel=tcg"
+      vm.cpu = "max"
+    end
+  end
+
+  config.vm.provision "shell", inline: <<~SHELL
+    set -eu
+    if ! command -v curl >/dev/null || ! command -v python3 >/dev/null || ! test -s /etc/ssl/certs/ca-certificates.crt; then
+      export DEBIAN_FRONTEND=noninteractive
+      apt-get update -q
+      apt-get install -y --no-install-recommends curl ca-certificates python3
+    fi
+  SHELL
+  config.vm.provision "file", source: "preview.tar.gz", destination: "resana-preview.tar.gz"
+  config.vm.provision "shell", path: "lab/bootstrap.sh", args: [product], privileged: false
+end
