@@ -1,0 +1,24 @@
+{{- range $name, $c := .Values.components }}
+{{- if and $c.enabled $c.keda $c.keda.enabled }}
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: {{ $.Release.Name }}-{{ $name }}
+  labels:
+    {{- include "resana-service.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ $name }}
+spec:
+  scaleTargetRef:
+    name: {{ $.Release.Name }}-{{ $name }}
+  minReplicaCount: {{ $c.keda.minReplicas | default 1 }}
+  maxReplicaCount: {{ $c.keda.maxReplicas | default 10 }}
+  triggers:
+    - type: kafka
+      metadata:
+        bootstrapServers: {{ $.Values.kafka.bootstrap }}
+        consumerGroup: {{ $c.keda.consumerGroup | default (printf "%s-%s" $.Release.Name $name) }}
+        topic: {{ $c.keda.topic }}
+        lagThreshold: {{ $c.keda.lagThreshold | default "50" | quote }}
+{{- end }}
+{{- end }}
