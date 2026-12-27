@@ -1,0 +1,33 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-config
+  labels:
+    {{- include "resana-service.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+data:
+  LOG_LEVEL: "INFO"
+  OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector.monitoring.svc:4318"
+  CORS_ORIGINS: "https://{{ .Values.host | default "vitrin.resana.ai" }}"
+  ENVIRONMENT: "production"
+  CORE_ISSUER: {{ .Values.core.url | quote }}
+  CORE_API_URL: "http://core.{{ .Values.core.namespace }}.svc.cluster.local:{{ .Values.core.port }}"
+  CORE_JWKS_URL: "http://core.{{ .Values.core.namespace }}.svc.cluster.local:{{ .Values.core.port }}/.well-known/jwks.json"
+  CORE_CLIENT_ID: "vitrin-api"
+  KAFKA_BOOTSTRAP: {{ .Values.kafka.bootstrap | quote }}
+  VITRIN_WEB_URL: "https://{{ .Values.host }}"
+  JARYAN_API_URL: {{ .Values.partners.jaryan | quote }}
+  MASIR_API_URL: {{ .Values.partners.masir | quote }}
+  VITRIN_AI_TYPED_OUTPUT: {{ ternary "1" "0" .Values.typedAiOutput | quote }}
+  WEB_CONCURRENCY: "1"
+  WORKER_CONCURRENCY: {{ .Values.workerConcurrency | quote }}
+  DB_POOL_SIZE: {{ .Values.pool.size | quote }}
+  DB_MAX_OVERFLOW: {{ .Values.pool.overflow | quote }}
+  API_INTERNAL_URL: "http://{{ .Release.Name }}-api:{{ .Values.components.api.port }}"
+  APP_URL: "https://{{ .Values.host }}"
+  OIDC_ISSUER: "http://core.{{ .Values.core.namespace }}.svc.cluster.local:{{ .Values.core.port }}"
+  OIDC_PUBLIC_ISSUER: {{ .Values.core.url | quote }}
+  OIDC_CLIENT_ID: "vitrin-web"
+  RESANA_COPILOT_URL: "{{ .Values.core.url }}/copilot"
+  MCP_ALLOWED_HOSTS: "{{ .Values.host }},{{ .Release.Name }}-api:*,{{ .Release.Name }}-api.{{ .Release.Namespace }}.svc.cluster.local:*"
