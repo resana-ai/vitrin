@@ -1,0 +1,31 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    {{- include "resana-service.labels" . | nindent 4 }}
+spec:
+  parentRefs:
+    - name: {{ .Values.gateway.name | default "public" }}
+      namespace: {{ .Values.gateway.namespace | default "envoy-gateway-system" }}
+  hostnames:
+    - {{ .Values.host | default "vitrin.resana.ai" | quote }}
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /mcp
+        # the API for people's own clients; the web app reaches it inside the cluster
+        - path:
+            type: PathPrefix
+            value: /v1
+      backendRefs:
+        - name: {{ .Release.Name }}-api
+          port: {{ .Values.components.api.port }}
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: {{ .Release.Name }}-web
+          port: 3000
