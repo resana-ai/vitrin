@@ -1,0 +1,48 @@
+{{- /* Events, answers and notices that wait or were refused. The measures come from the API's /metrics. */ -}}
+{{- $ns := .Release.Namespace }}
+{{- $runbook := "https://github.com/resana-ai/vitrin/blob/main/docs/runbooks/open-work.md" }}
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ .Release.Name }}-open-work
+  labels:
+    {{- include "resana-service.labels" . | nindent 4 }}
+spec:
+  groups:
+    - name: vitrin.open-work
+      rules:
+        - alert: VitrinDeletionOpen
+          expr: max(vitrin_open_work{namespace="{{ $ns }}",kind="deletion",state="waiting"}) > 0
+          for: 5m
+          labels: { severity: page }
+          annotations:
+            summary: The data of a person who asked for deletion is still there
+            runbook: {{ $runbook }}
+        - alert: VitrinPrivacyAnswerOpen
+          expr: max(vitrin_open_work{namespace="{{ $ns }}",kind="privacy",state="waiting"}) > 0
+          for: 5m
+          labels: { severity: page }
+          annotations:
+            summary: Core has not taken the answer to a person's privacy request
+            runbook: {{ $runbook }}
+        - alert: VitrinOldestWaiting
+          expr: max(vitrin_oldest_waiting_seconds{namespace="{{ $ns }}"}) > 300
+          for: 5m
+          labels: { severity: page }
+          annotations:
+            summary: An event or a notice has waited more than five minutes, so the relay or the worker may stand still
+            runbook: {{ $runbook }}
+        - alert: VitrinRefused
+          expr: max(vitrin_outbox_events{namespace="{{ $ns }}",state="refused"}) > 0 or max(vitrin_open_work{namespace="{{ $ns }}",state="refused"}) > 0
+          for: 5m
+          labels: { severity: ticket }
+          annotations:
+            summary: An event or a notice was refused for good; it is set aside and needs a person
+            runbook: {{ $runbook }}
+        - alert: VitrinMeasureMissing
+          expr: absent(vitrin_oldest_waiting_seconds{namespace="{{ $ns }}"})
+          for: 10m
+          labels: { severity: ticket }
+          annotations:
+            summary: Nobody measures what waits, so the other alerts of this group cannot fire
+            runbook: {{ $runbook }}

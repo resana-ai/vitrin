@@ -1,0 +1,43 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: {{ .Release.Name }}-pg
+  labels:
+    {{- include "resana-service.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  instances: {{ .Values.postgres.instances | default 3 }}
+  imageName: ghcr.io/cloudnative-pg/postgresql:18
+  postgresql:
+    parameters:
+      max_connections: {{ .Values.postgres.maxConnections | quote }}
+  storage:
+    size: {{ .Values.postgres.storage | default "50Gi" }}
+  bootstrap:
+    initdb:
+      database: {{ .Chart.Name }}
+      owner: {{ .Chart.Name }}
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: {{ .Values.postgres.backups.objectStore | default (printf "%s-backups" .Chart.Name) }}
+  monitoring:
+    enablePodMonitor: true
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Pooler
+metadata:
+  name: {{ .Release.Name }}-pg-pooler
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2" # the migration connects through it
+  labels:
+    {{- include "resana-service.labels" . | nindent 4 }}
+spec:
+  cluster:
+    name: {{ .Release.Name }}-pg
+  instances: 2
+  type: rw
+  pgbouncer:
+    poolMode: transaction
