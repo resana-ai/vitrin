@@ -1,0 +1,20 @@
+apiVersion: v2
+name: vitrin
+description: Vitrin — CV builder and professional page
+type: application
+version: 0.0.0
+appVersion: "0.0.0"
+icon: https://raw.githubusercontent.com/resana-ai/vitrin/main/brand/vitrin-icon-512.png
+home: https://github.com/resana-ai/vitrin
+sources:
+  - https://github.com/resana-ai/vitrin
+maintainers:
+  - name: Resana Engineering
+    email: engineering@resana.ai
+annotations:
+  category: WebApplications
+  licenses: LicenseRef-Proprietary
+dependencies:
+  - name: resana-service
+    version: "~3.0.0"
+    repository: oci://ghcr.io/resana-ai/charts
