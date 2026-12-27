@@ -1,0 +1,129 @@
+---
+- name: Inspect the Resana chart and optionally install a reviewed release
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    resana_apply: false
+    resana_context: ""
+    resana_namespace: resana
+    resana_values: ""
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+    charts_root: "{{ playbook_dir | dirname }}/helm"
+  tasks:
+    - name: Locate the chart descriptors packaged beside this playbook
+      ansible.builtin.find:
+        paths: "{{ charts_root }}"
+        patterns: Chart.yaml
+        recurse: true
+        depth: 2
+      register: descriptors
+
+    - name: Exclude shared library charts
+      ansible.builtin.set_fact:
+        app_charts: >-
+          {{ descriptors.files | map(attribute='path') | reject('search', '/resana-service/') | list }}
+
+    - name: Require one application chart in this checkout
+      ansible.builtin.assert:
+        that:
+          - app_charts | length == 1
+        fail_msg: Run the playbook from a complete single-product checkout.
+
+    - name: Read the chart name and local dependencies
+      ansible.builtin.set_fact:
+        chart: "{{ lookup('ansible.builtin.file', app_charts[0]) | from_yaml }}"
+
+    - name: Require an explicit environment for a real install or upgrade
+      ansible.builtin.assert:
+        that:
+          - resana_context | trim | length > 0
+          - resana_namespace | length <= 63
+          - resana_namespace is match('^[a-z0-9]([-a-z0-9]*[a-z0-9])?$')
+          - resana_values is match('^/')
+        fail_msg: Provide a context, namespace and absolute path to reviewed values.
+      when: resana_apply | bool and not ansible_check_mode
+
+    - name: Confirm the environment values are a regular file
+      ansible.builtin.assert:
+        that:
+          - resana_values is match('^/')
+          - resana_values is file
+        fail_msg: Use the absolute path of a readable values file on the controller.
+      when: resana_values | length > 0
+
+    - name: Reserve a private working directory
+      ansible.builtin.tempfile:
+        state: directory
+        prefix: resana-chart-
+      register: stage
+      check_mode: false
+      changed_when: false
+
+    - name: Prepare a render without writing into the checkout
+      vars:
+        release_chart: "{{ stage.path }}/helm/{{ chart.name }}"
+        preview_values: "{{ [release_chart + '/ci/minimal-values.yaml'] if chart.name == 'resana-core' else [] }}"
+        chosen_values: "{{ [resana_values] if resana_values | length else preview_values }}"
+        flags: "{{ ['--values', chosen_values[0]] if chosen_values else [] }}"
+      block:
+        - name: Stage this chart and its local library
+          ansible.builtin.command:
+            argv: ["cp", "-R", "{{ charts_root }}", "{{ stage.path }}/helm"]
+          check_mode: false
+          changed_when: false
+
+        - name: Resolve only file dependencies beside the staged chart
+          ansible.builtin.command:
+            argv: ["helm", "dependency", "build", "{{ release_chart }}", "--skip-refresh"]
+          check_mode: false
+          changed_when: false
+          when:
+            - chart.dependencies | default([]) | length > 0
+            - (chart.dependencies | rejectattr('repository', 'match', '^file://') | list | length) == 0
+
+        - name: Lint the selected chart and values
+          ansible.builtin.command:
+            argv: "{{ ['helm', 'lint', release_chart] + flags }}"
+          check_mode: false
+          changed_when: false
+          no_log: "{{ resana_values | length > 0 }}"
+
+        - name: Render manifests locally without querying a cluster
+          ansible.builtin.command:
+            argv: >-
+              {{ ['helm', 'template', chart.name, release_chart, '--namespace', resana_namespace] + flags }}
+          register: rendered
+          check_mode: false
+          changed_when: false
+          no_log: true
+
+        - name: Confirm that the chart includes workloads
+          ansible.builtin.assert:
+            that:
+              - "'kind: Deployment' in rendered.stdout or 'kind: Rollout' in rendered.stdout"
+            success_msg: "Rendered {{ chart.name }} for {{ resana_namespace }}."
+            fail_msg: Inspect the component switches and image settings.
+
+        - name: Install or upgrade this chart in the selected Kubernetes context
+          kubernetes.core.helm:
+            name: "{{ chart.name }}"
+            chart_ref: "{{ release_chart }}"
+            release_namespace: "{{ resana_namespace }}"
+            context: "{{ resana_context }}"
+            values_files: ["{{ resana_values }}"]
+            release_state: present
+            reset_values: true
+            atomic: true
+            wait: true
+            timeout: 15m0s
+          when: resana_apply | bool and not ansible_check_mode
+          no_log: true
+      always:
+        - name: Remove the rendered release workspace
+          ansible.builtin.file:
+            path: "{{ stage.path }}"
+            state: absent
+          check_mode: false
+          changed_when: false
+
