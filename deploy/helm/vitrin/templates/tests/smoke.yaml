@@ -1,0 +1,49 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ .Release.Name }}-smoke-test
+  labels:
+    {{- include "resana-service.labels" . | nindent 4 }}
+    app.kubernetes.io/component: smoke
+  annotations:
+    helm.sh/hook: test
+spec:
+  restartPolicy: Never
+  serviceAccountName: {{ .Release.Name }}
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: smoke-test
+      image: {{ include "vitrin.workloadImage" (dict "root" . "component" "api") | quote }}
+      command: ["python", "-c"]
+      args:
+        - |
+          import urllib.request, sys
+          url = "http://{{ .Release.Name }}-api:{{ .Values.components.api.port }}/livez"
+          try:
+              with urllib.request.urlopen(url, timeout=10) as resp:
+                  if resp.status == 200:
+                      print("Smoke test passed: API /livez is OK")
+                      sys.exit(0)
+                  else:
+                      print(f"Smoke test failed: status {resp.status}")
+                      sys.exit(1)
+          except Exception as e:
+              print(f"Smoke test failed: {e}")
+              sys.exit(1)
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64Mi
+        limits:
+          memory: 128Mi
