@@ -1,0 +1,133 @@
+image:
+  # Set to true to prevent a release that still uses a tag for any rendered workload.
+  requireDigests: false
+  registry: ghcr.io
+  repository: resana-ai/vitrin
+  tag: ""
+  # API-backed jobs inherit api unless the component has its own pin.
+  # Example keys are api, web and worker. Values are sha256 plus 64 hex digits.
+  digests: {}
+
+host: vitrin.resana.ai
+monitoringNamespace: monitoring
+gateway:
+  name: public
+  namespace: envoy-gateway-system
+
+# The APIs of other Resana products as this cluster reaches them. Empty: Vitrin shows nothing about them.
+typedAiOutput: false
+
+partners:
+  jaryan: ""
+  masir: ""
+
+components:
+  web:
+    enabled: true
+    port: 3000
+    path: /
+    replicas: 3
+    resources:
+      requests:
+        cpu: 100m
+        memory: 192Mi
+      limits:
+        memory: 384Mi
+    autoscaling:
+      enabled: true
+      minReplicas: 3
+      maxReplicas: 10
+      targetCPU: 70
+    probes:
+      liveness: /api/healthz
+      readiness: /api/healthz
+      startup: /api/healthz
+  api:
+    enabled: true
+    port: 9320
+    path: /v1
+    args: ["vitrin_api"]
+    replicas: 3
+    resources:
+      requests:
+        cpu: 250m
+        memory: 256Mi
+      limits:
+        memory: 512Mi
+    autoscaling:
+      enabled: true
+      minReplicas: 3
+      maxReplicas: 20
+      targetCPU: 65
+    probes:
+      liveness: /livez
+      readiness: /readyz
+      startup: /livez
+  relay:
+    enabled: true
+    image: api
+    args: ["vitrin_api.relay"]
+    replicas: 1
+    resources:
+      requests:
+        cpu: 50m
+        memory: 128Mi
+      limits:
+        memory: 256Mi
+  worker:
+    enabled: true
+    image: api
+    args: ["vitrin_api.worker"]
+    replicas: 2
+    resources:
+      requests:
+        cpu: 100m
+        memory: 192Mi
+      limits:
+        memory: 384Mi
+  consumer:
+    enabled: true
+    image: api
+    args: ["vitrin_api.consumer"]
+    replicas: 1
+    resources:
+      requests:
+        cpu: 50m
+        memory: 128Mi
+      limits:
+        memory: 256Mi
+
+cronJobs:
+  - name: housekeeping
+    schedule: "17 * * * *"
+    component: api
+    args: ["vitrin_api.housekeeping"]
+
+# POSTGRES and Core credentials, and SESSION_SECRET (at least 32 characters) for the web app
+secrets:
+  store: vault
+  path: products/vitrin
+
+postgres:
+  instances: 3
+  storage: 50Gi
+  # At most, while a release replaces pods: 25 API + 3 workers + 2 relays + 2 consumers + 1 job, each with
+  # pool.size + pool.overflow connections: 33 x 7 = 231. Raise this before raising a replica or pool number.
+  maxConnections: 300
+  backups:
+    objectStore: vitrin-backups
+    retention: 30d
+
+# Connections of one process
+pool:
+  size: 4
+  overflow: 3
+# AI tasks one worker does at a time
+workerConcurrency: 4
+
+core:
+  url: https://core.resana.ai
+  namespace: core
+  port: 8000
+kafka:
+  bootstrap: kafka-bootstrap.kafka.svc:9092

@@ -1,0 +1,320 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "title": "Values",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "image",
+    "host",
+    "monitoringNamespace",
+    "gateway",
+    "components",
+    "cronJobs",
+    "secrets",
+    "postgres",
+    "partners",
+    "core",
+    "kafka",
+    "pool",
+    "workerConcurrency"
+  ],
+  "properties": {
+    "typedAiOutput": {
+      "type": "boolean",
+      "default": false,
+      "description": "Use output-only response schemas for short writing tasks on a compatible Core fast route."
+    },
+    "image": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "registry",
+        "repository",
+        "tag"
+      ],
+      "properties": {
+        "registry": {
+          "type": "string"
+        },
+        "repository": {
+          "type": "string"
+        },
+        "requireDigests": { "type": "boolean" },
+        "digests": {
+          "type": "object",
+          "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
+          "additionalProperties": { "type": "string", "pattern": "^(sha256:[0-9a-f]{64})?$" }
+        },
+        "tag": {
+          "type": "string",
+          "pattern": "^([0-9]+\\.[0-9]+\\.[0-9]+.*)?$"
+        }
+      }
+    },
+    "monitoringNamespace": {
+      "type": "string",
+      "minLength": 1
+    },
+    "host": {
+      "type": "string",
+      "pattern": "^vitrin\\.resana\\.ai$"
+    },
+    "gateway": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "namespace"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "namespace": {
+          "type": "string"
+        }
+      }
+    },
+    "partners": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "jaryan",
+        "masir"
+      ],
+      "properties": {
+        "jaryan": {
+          "type": "string"
+        },
+        "masir": {
+          "type": "string"
+        }
+      }
+    },
+    "components": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "enabled",
+          "resources"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "image": {
+            "type": "string"
+          },
+          "port": {
+            "type": "integer"
+          },
+          "path": {
+            "type": "string"
+          },
+          "args": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "replicas": {
+            "type": "integer"
+          },
+          "resources": {
+            "type": "object",
+            "required": [
+              "requests",
+              "limits"
+            ],
+            "properties": {
+              "requests": {
+                "type": "object",
+                "required": [
+                  "cpu",
+                  "memory"
+                ],
+                "properties": {
+                  "cpu": {
+                    "type": "string"
+                  },
+                  "memory": {
+                    "type": "string"
+                  }
+                }
+              },
+              "limits": {
+                "type": "object",
+                "required": [
+                  "memory"
+                ],
+                "properties": {
+                  "cpu": {
+                    "type": "string"
+                  },
+                  "memory": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "autoscaling": {
+            "type": "object"
+          },
+          "probes": {
+            "type": "object"
+          },
+          "keda": {
+            "type": "object"
+          },
+          "runtimeClassName": {
+            "type": "string"
+          },
+          "nodeSelector": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "cronJobs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "schedule",
+          "args"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "schedule": {
+            "type": "string"
+          },
+          "component": {
+            "type": "string"
+          },
+          "args": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "secrets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "store",
+        "path"
+      ],
+      "properties": {
+        "store": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        }
+      }
+    },
+    "postgres": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "instances",
+        "storage",
+        "backups",
+        "maxConnections"
+      ],
+      "properties": {
+        "instances": {
+          "type": "integer"
+        },
+        "storage": {
+          "type": "string"
+        },
+        "backups": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "objectStore",
+            "retention"
+          ],
+          "properties": {
+            "objectStore": {
+              "type": "string"
+            },
+            "retention": {
+              "type": "string"
+            }
+          }
+        },
+        "maxConnections": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "core": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "url",
+        "namespace",
+        "port"
+      ],
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "namespace": {
+          "type": "string"
+        },
+        "port": {
+          "type": "integer"
+        }
+      }
+    },
+    "kafka": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bootstrap"
+      ],
+      "properties": {
+        "bootstrap": {
+          "type": "string"
+        }
+      }
+    },
+    "resana-service": {
+      "type": "object"
+    },
+    "pool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "size",
+        "overflow"
+      ],
+      "properties": {
+        "size": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "overflow": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "workerConcurrency": {
+      "type": "integer",
+      "minimum": 1
+    }
+  }
+}
