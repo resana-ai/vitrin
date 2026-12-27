@@ -1,0 +1,225 @@
+# Vitrin in the Resana registry. This file is authoritative; Core's copy under deploy/products/ is made from it
+# byte for byte by scripts/sync_manifests.py in the Core checkout.
+id: vitrin
+name:
+  en: Vitrin
+  fa: ویترین
+summary:
+  en: "Build a Persian or English résumé, tailor it to an opening and publish a professional page."
+  fa: "رزومهٔ فارسی یا انگلیسی بسازید، آن را با آگهی هماهنگ کنید و صفحهٔ حرفه‌ای خودتان را منتشر کنید."
+public_url: ${VITRIN_WEB_URL:-http://localhost:3320}
+api_url: ${VITRIN_API_URL:-http://localhost:9320}
+mcp:
+  url: ${VITRIN_API_URL:-http://localhost:9320}/mcp/
+  audience: vitrin
+oidc_clients:
+- client_id: vitrin-web
+  name: Vitrin web
+  type: public
+  first_party: true
+  redirect_uris:
+  - ${VITRIN_WEB_URL:-http://localhost:3320}/api/auth/callback
+  post_logout_redirect_uris:
+  - ${VITRIN_WEB_URL:-http://localhost:3320}
+  scopes:
+  - openid
+  - profile
+  - email
+  - offline_access
+  - vitrin.*
+  - core.me:read
+  - core.ai:use
+  - core.agents:write
+  - core.approvals:write
+- client_id: vitrin-api
+  name: Vitrin API
+  grant_types:
+  - client_credentials
+  scopes:
+  - platform
+  - vitrin.*
+  - core.orgs:read
+  - core.people:read
+  - core.authz:read
+  - core.dsr:write
+  - core.billing:write
+  - core.notifications:write
+  - core.audit:write
+  - core.reference:read
+  - core.ai:use
+  - core.files:write
+  - core.documents:use
+  - core.grants:read
+  - core.approvals:write
+  - core.products:read
+  - core.handoffs:write
+scopes:
+- name: vitrin.resumes:read
+  description:
+    en: "Read your résumés"
+    fa: "دیدن رزومه‌های شما"
+  agent: true
+- name: vitrin.resumes:write
+  description:
+    en: "Create and edit your résumés"
+    fa: "ساختن و ویرایش رزومه"
+  agent: true
+- name: vitrin.facts:read
+  description:
+    en: "Read your career facts"
+    fa: "دیدن سوابق شما"
+  agent: true
+  outside: false
+- name: vitrin.facts:write
+  description:
+    en: "Add and confirm your career facts"
+    fa: "اضافه کردن و تأیید سوابق"
+  agent: true
+  outside: false
+- name: vitrin.imports:write
+  description:
+    en: "Import an existing résumé"
+    fa: "وارد کردن رزومهٔ قبلی"
+  agent: true
+  outside: false
+- name: vitrin.exports:write
+  description:
+    en: "Export résumés to PDF, Word or text"
+    fa: "ساختن فایل PDF، Word یا متن از رزومه"
+  agent: true
+- name: vitrin.letters:write
+  description:
+    en: "Draft cover letters"
+    fa: "نوشتن پیش‌نویس نامه"
+  agent: true
+- name: vitrin.pages:read
+  description:
+    en: "Read your public page"
+    fa: "دیدن صفحهٔ شما"
+  agent: true
+- name: vitrin.pages:write
+  description:
+    en: "Edit and publish your page"
+    fa: "ویرایش و انتشار صفحه"
+  agent: true
+- name: vitrin.shares:write
+  description:
+    en: "Create and revoke share links"
+    fa: "ساختن و بستن لینک رزومه"
+  agent: true
+- name: vitrin.ops:read
+  description:
+    en: "See support requests"
+    fa: "دیدن درخواست‌های پشتیبانی"
+  staff_only: true
+- name: vitrin.ops:write
+  description:
+    en: "Suspend pages and answer support requests"
+    fa: "متوقف کردن صفحه و جواب دادن به پشتیبانی"
+  staff_only: true
+events:
+  publishes:
+  - vitrin.resume.created
+  - vitrin.resume.exported
+  - vitrin.page.published
+  - vitrin.page.unpublished
+  consumes:
+  - core.dsr.requested
+  - core.user.deleted
+  - core.consent.revoked
+  - core.entitlement.changed
+  - tik.credential.issued
+  - tik.credential.revoked
+  - tavan.badge.issued
+  - tavan.badge.revoked
+  - masir.milestone.completed
+tools:
+  analyze_resume: read
+  suggest_next_steps: read
+  compare_with_base: read
+  tailor_resume: write
+  export_resume: write
+  publish_page: outward
+  list_resumes: read
+  search_records: read
+  create_cover_letter: write
+  create_share_link: outward
+  list_career_facts: read
+  list_glossary: read
+  list_milestones: read
+  list_imports: read
+  get_import: read
+  get_import_status: read
+  add_career_fact: critical
+  edit_career_fact: critical
+  confirm_career_fact: critical
+  add_glossary_term: critical
+  import_resume_text: critical
+  get_resume: read
+  get_resume_version: read
+  edit_resume: critical
+  arrange_resume: write
+  design_resume: write
+  restore_resume_version: write
+  improve_line: write
+  start_resume_from_story: write
+  use_share_comment: critical
+  update_share_link: outward
+  unpublish_page: outward
+  send_resume: outward
+  ask_support: outward
+  open_vitrin_page: read
+  create_resume: write
+  rename_resume: write
+  duplicate_resume: write
+  undelete_resume: write
+  list_resume_versions: read
+  check_pages: read
+  suggest_one_page_fit: read
+  take_from_base: write
+  list_photos: read
+  list_suggestions: read
+  decide_suggestion: write
+  translate_text: read
+  put_away_step: write
+  get_job_opening: read
+  list_tailorings: read
+  get_tailoring: read
+  get_vitrin_limits: read
+  list_cover_letters: read
+  get_cover_letter: read
+  edit_cover_letter: critical
+  list_running_work: read
+  get_running_work: read
+  cancel_running_work: write
+  restart_running_work: write
+  list_exports: read
+  get_export: read
+  hand_over_export: outward
+  get_public_page: read
+  set_up_page: outward
+  get_page_visits: read
+  list_page_messages: read
+  mark_page_message: write
+  list_badges: read
+  show_badges: outward
+  list_share_links: read
+  revoke_share_link: outward
+  list_share_comments: read
+  close_share_comment: write
+  list_sent_resumes: read
+  preview_resume_email: read
+  list_support_requests: read
+limits:
+  tailorings_per_month:
+    en: "Tailored résumés per month"
+    fa: "تطبیق رزومه با آگهی در ماه"
+    kind: count
+plans:
+- id: vitrin-free
+  name_en: Free
+  name_fa: رایگان
+  price_month_irr: 0
+  default: true
+  limits:
+    tailorings_per_month: 5
