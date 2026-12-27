@@ -1,0 +1,124 @@
+# Standalone production file. Core, PostgreSQL and the broker are external; .env.example names every variable.
+name: vitrin
+x-hardened: &hardened
+  networks: [products]
+  restart: unless-stopped
+  init: true
+  read_only: true
+  tmpfs: ["/tmp"]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+x-python: &python
+  <<: *hardened
+  image: ghcr.io/resana-ai/vitrin/api:${VITRIN_TAG:?a released version}
+  build:
+    context: .
+    dockerfile: deploy/docker/python.Dockerfile
+    args: { APP: api }
+x-env: &env
+  ENVIRONMENT: production
+  LOG_LEVEL: INFO
+  DATABASE_URL: ${VITRIN_DATABASE_URL:?required}
+  KAFKA_BOOTSTRAP: ${RESANA_KAFKA_BOOTSTRAP:?required}
+  CORE_ISSUER: ${CORE_PUBLIC_URL:?required}
+  CORE_JWKS_URL: ${CORE_INTERNAL_URL:?required}/.well-known/jwks.json
+  CORE_API_URL: ${CORE_INTERNAL_URL:?required}
+  CORE_CLIENT_ID: vitrin-api
+  CORE_CLIENT_SECRET: ${VITRIN_CORE_CLIENT_SECRET:?required}
+  VITRIN_WEB_URL: ${VITRIN_WEB_URL:?required}
+  CORS_ORIGINS: ${VITRIN_WEB_URL:?required}
+  MCP_ALLOWED_HOSTS: ${VITRIN_MCP_ALLOWED_HOSTS:-vitrin-api:9320}
+  JARYAN_API_URL: ${JARYAN_API_URL:-}
+  MASIR_API_URL: ${MASIR_API_URL:-}
+  VITRIN_AI_TYPED_OUTPUT: "${VITRIN_AI_TYPED_OUTPUT:-0}"
+  WEB_CONCURRENCY: ${VITRIN_WEB_CONCURRENCY:-2}
+  WORKER_CONCURRENCY: ${VITRIN_WORKER_CONCURRENCY:-4}
+  DB_POOL_SIZE: ${VITRIN_DB_POOL_SIZE:-4}
+  DB_MAX_OVERFLOW: ${VITRIN_DB_MAX_OVERFLOW:-3}
+
+services:
+  vitrin-migrate:  # once, before anything else starts
+    <<: *python
+    restart: "no"
+    command: ["alembic", "-c", "/app/alembic.ini", "upgrade", "head"]
+    environment:
+      <<: *env
+      DATABASE_URL: ${VITRIN_MIGRATION_DATABASE_URL:?required}
+
+  vitrin-api:
+    <<: *python
+    networks:
+      products: { aliases: [vitrin-api] }
+    command: ["vitrin_api"]
+    environment: *env
+    expose: ["9320"]
+    depends_on:
+      vitrin-migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:9320/readyz', timeout=3)"]
+      start_period: 25s
+      interval: 20s
+      timeout: 5s
+      retries: 5
+
+  vitrin-relay:  # events out
+    <<: *python
+    command: ["vitrin_api.relay"]
+    environment: *env
+    depends_on:
+      vitrin-migrate: { condition: service_completed_successfully }
+
+  vitrin-consumer:  # events in, requests to erase a person among them
+    <<: *python
+    command: ["vitrin_api.consumer"]
+    environment: *env
+    depends_on:
+      vitrin-migrate: { condition: service_completed_successfully }
+
+  vitrin-worker:  # longer work for a model: matching a job, letters, drafts, reading a text
+    <<: *python
+    command: ["vitrin_api.worker"]
+    environment: *env
+    stop_grace_period: 30s
+    depends_on:
+      vitrin-migrate: { condition: service_completed_successfully }
+
+  vitrin-housekeeping:  # every hour: waiting imports, the trash, what is past its time
+    <<: *python
+    entrypoint: ["sh", "-c", "while :; do python -m vitrin_api.housekeeping; sleep 3600; done"]
+    environment: *env
+    depends_on:
+      vitrin-migrate: { condition: service_completed_successfully }
+
+  vitrin-web:
+    <<: *hardened
+    image: ghcr.io/resana-ai/vitrin/web:${VITRIN_TAG:?a released version}
+    build:
+      context: .
+      dockerfile: deploy/docker/next.Dockerfile
+      args: { APP: web }
+    tmpfs: ["/tmp", "/app/apps/web/.next/cache:uid=10001,gid=10001"]
+    expose: ["3000"]
+    environment:
+      ENVIRONMENT: production
+      API_INTERNAL_URL: http://vitrin-api:9320
+      APP_URL: ${VITRIN_WEB_URL:?required}
+      RESANA_RENEWAL_REDIS_URL: "${RESANA_RENEWAL_REDIS_URL:-}"
+      RESANA_RENEWAL_SECRET: "${VITRIN_RENEWAL_SECRET:-}"
+      OIDC_ISSUER: ${CORE_PUBLIC_URL:?required}
+      OIDC_CLIENT_ID: vitrin-web
+      RESANA_COPILOT_URL: ${CORE_PUBLIC_URL:?required}/copilot
+      SESSION_SECRET: ${VITRIN_SESSION_SECRET:?required}
+    depends_on:
+      vitrin-api: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/healthz"]
+      start_period: 15s
+      interval: 20s
+      timeout: 5s
+      retries: 5
+
+networks:
+  products:
+    external: true
+    name: resana-production
