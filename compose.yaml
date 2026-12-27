@@ -1,0 +1,127 @@
+name: vitrin
+
+# Resana Core runs beside this stack; its address and Vitrin's client secret come from .env
+x-python: &python
+  build:
+    context: .
+    dockerfile: deploy/docker/python.Dockerfile
+    args: { APP: api }
+  environment: &env
+    ENVIRONMENT: development
+    DATABASE_URL: postgresql+asyncpg://vitrin:${POSTGRES_PASSWORD:?set it in .env}@postgres:5432/vitrin
+    KAFKA_BOOTSTRAP: redpanda:29092
+    CORE_ISSUER: ${CORE_ISSUER:-http://localhost:8080}
+    CORE_JWKS_URL: ${CORE_JWKS_URL:-${CORE_DOCKER_URL:-http://host.docker.internal:8080}/.well-known/jwks.json}
+    CORE_API_URL: ${CORE_DOCKER_URL:-${CORE_API_URL:-http://host.docker.internal:8080}}
+    CORE_CLIENT_ID: ${CORE_CLIENT_ID:-vitrin-api}
+    CORE_CLIENT_SECRET: ${CORE_CLIENT_SECRET:?registered in Resana Core}
+    CORS_ORIGINS: http://localhost:3320
+    VITRIN_WEB_URL: http://localhost:3320
+    JARYAN_API_URL: ${JARYAN_API_URL:-}
+    MASIR_API_URL: ${MASIR_API_URL:-}
+  extra_hosts: ["host.docker.internal:host-gateway"]
+  depends_on:
+    postgres: { condition: service_healthy }
+    redpanda: { condition: service_healthy }
+
+services:
+  migrate:
+    <<: *python
+    command: ["alembic", "-c", "/app/alembic.ini", "upgrade", "head"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    <<: *python
+    command: ["vitrin_api"]
+    ports: ["9320:9320"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:9320/readyz')"]
+      interval: 5s
+      retries: 20
+
+  relay:
+    <<: *python
+    command: ["vitrin_api.relay"]
+    restart: unless-stopped
+    depends_on: &worker
+      migrate: { condition: service_completed_successfully }
+      redpanda: { condition: service_healthy }
+
+  consumer:
+    <<: *python
+    command: ["vitrin_api.consumer"]
+    restart: unless-stopped
+    depends_on: *worker
+
+  worker:  # longer work for a model
+    <<: *python
+    command: ["vitrin_api.worker"]
+    restart: unless-stopped
+    depends_on: *worker
+
+  housekeeping:
+    <<: *python
+    entrypoint: ["sh", "-c", "while :; do python -m vitrin_api.housekeeping; sleep 3600; done"]
+    init: true
+    restart: unless-stopped
+    depends_on: *worker
+
+  web:
+    build:
+      context: .
+      dockerfile: deploy/docker/next.Dockerfile
+      args: { APP: web }
+    environment:
+      ENVIRONMENT: development
+      API_INTERNAL_URL: http://api:9320
+      APP_URL: http://localhost:3320
+      OIDC_ISSUER: ${CORE_DOCKER_URL:-${CORE_API_URL:-http://host.docker.internal:8080}}
+      OIDC_PUBLIC_ISSUER: ${CORE_ISSUER:-http://localhost:8080}
+      SESSION_SECRET: ${SESSION_SECRET:?at least 32 characters, set it in .env}
+      RESANA_COPILOT_URL: ${RESANA_COPILOT_URL:-http://localhost:8080/copilot}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    ports: ["3320:3000"]
+    depends_on:
+      api: { condition: service_healthy }
+
+  postgres:
+    image: ${MIRROR:-docker.io}/library/postgres:18-alpine
+    environment:
+      POSTGRES_DB: vitrin
+      POSTGRES_USER: vitrin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env}
+    ports: ["${VITRIN_POSTGRES_PORT:-5435}:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vitrin -d vitrin"]
+      interval: 3s
+      retries: 30
+    volumes:
+      - postgres_data:/var/lib/postgresql
+
+  redpanda:
+    image: ${MIRROR:-docker.io}/redpandadata/redpanda:v24.2.14
+    command:
+      - redpanda
+      - start
+      - --smp
+      - "1"
+      - --memory
+      - 512M
+      - --overprovisioned
+      - --kafka-addr
+      - PLAINTEXT://0.0.0.0:29092,OUTSIDE://0.0.0.0:9092
+      - --advertise-kafka-addr
+      - PLAINTEXT://redpanda:29092,OUTSIDE://localhost:${VITRIN_KAFKA_PORT:-9095}
+    ports:
+      - "${VITRIN_KAFKA_PORT:-9095}:9092"
+      - "${VITRIN_ADMIN_PORT:-9645}:9644"
+    healthcheck:
+      test: ["CMD", "rpk", "cluster", "health", "--exit-when-healthy"]
+      interval: 5s
+      retries: 30
+
+volumes:
+  postgres_data: {}
