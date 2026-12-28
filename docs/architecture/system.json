@@ -1,0 +1,231 @@
+{
+  "name": "Vitrin",
+  "subtitle": "From a private résumé to a controlled share link",
+  "chart": "vitrin",
+  "mark": "apps/web/public/reference/mark.svg",
+  "nodes": {
+    "client": {
+      "at": [
+        0,
+        0
+      ],
+      "title": "Résumé workspace",
+      "lines": [
+        "Editor and private previews",
+        "Recipient link settings"
+      ],
+      "icon": "users"
+    },
+    "api": {
+      "at": [
+        1,
+        0
+      ],
+      "title": "Vitrin API",
+      "lines": [
+        "Résumé versions and access",
+        "Facts and import requests"
+      ],
+      "icon": "api"
+    },
+    "store": {
+      "at": [
+        2,
+        0
+      ],
+      "title": "PostgreSQL",
+      "lines": [
+        "Versions and facts",
+        "Share permissions and outbox"
+      ],
+      "icon": "database"
+    },
+    "assistant": {
+      "at": [
+        0,
+        1
+      ],
+      "title": "Resana Copilot",
+      "lines": [
+        "Guided tasks and free text",
+        "Signed-in user context"
+      ],
+      "icon": "bot"
+    },
+    "gateway": {
+      "at": [
+        1,
+        1
+      ],
+      "title": "Core tool gateway",
+      "lines": [
+        "MCP scopes and access rules",
+        "Delegated tool calls"
+      ],
+      "icon": "gateway"
+    },
+    "model": {
+      "at": [
+        0,
+        2
+      ],
+      "title": "Core model router",
+      "lines": [
+        "Eligible models and budgets",
+        "Provider access when enabled"
+      ],
+      "icon": "model"
+    },
+    "review": {
+      "at": [
+        1,
+        2
+      ],
+      "title": "Human review",
+      "lines": [
+        "Inspect suggested changes",
+        "Confirm facts before sharing"
+      ],
+      "icon": "shield"
+    },
+    "work": {
+      "at": [
+        2,
+        1
+      ],
+      "title": "Relay and consumer",
+      "lines": [
+        "Publish local changes",
+        "Read connected achievements"
+      ],
+      "icon": "worker"
+    },
+    "connection": {
+      "at": [
+        2,
+        2
+      ],
+      "title": "Kafka",
+      "lines": [
+        "Career and learning events",
+        "Credentials and earned badges"
+      ],
+      "icon": "event"
+    }
+  },
+  "edges": [
+    {
+      "from": "client",
+      "to": "api",
+      "label": "HTTPS",
+      "optional": false,
+      "return": false
+    },
+    {
+      "from": "api",
+      "to": "store",
+      "label": "SQL",
+      "optional": false,
+      "return": false
+    },
+    {
+      "from": "assistant",
+      "to": "gateway",
+      "label": "Tools",
+      "optional": false,
+      "return": false
+    },
+    {
+      "from": "gateway",
+      "to": "api",
+      "label": "Scoped request",
+      "optional": false,
+      "return": false
+    },
+    {
+      "from": "assistant",
+      "to": "model",
+      "label": "When needed",
+      "optional": true,
+      "return": false
+    },
+    {
+      "from": "gateway",
+      "to": "review",
+      "label": "If required",
+      "optional": true,
+      "return": true
+    },
+    {
+      "from": "store",
+      "to": "work",
+      "label": "Read outbox",
+      "optional": false,
+      "return": false
+    },
+    {
+      "from": "work",
+      "to": "connection",
+      "label": "Exchange events",
+      "optional": false,
+      "return": true
+    }
+  ],
+  "workloads": {
+    "web": {
+      "key": "components.web",
+      "enabled": true,
+      "replicas": 3,
+      "cpu": "100m",
+      "memory": "192Mi",
+      "scaling": true,
+      "controller": "HPA",
+      "minimum": 3,
+      "maximum": 10
+    },
+    "api": {
+      "key": "components.api",
+      "enabled": true,
+      "replicas": 3,
+      "cpu": "250m",
+      "memory": "256Mi",
+      "scaling": true,
+      "controller": "HPA",
+      "minimum": 3,
+      "maximum": 20
+    },
+    "relay": {
+      "key": "components.relay",
+      "enabled": true,
+      "replicas": 1,
+      "cpu": "50m",
+      "memory": "128Mi",
+      "scaling": false,
+      "controller": null,
+      "minimum": null,
+      "maximum": null
+    },
+    "worker": {
+      "key": "components.worker",
+      "enabled": true,
+      "replicas": 2,
+      "cpu": "100m",
+      "memory": "192Mi",
+      "scaling": false,
+      "controller": null,
+      "minimum": null,
+      "maximum": null
+    },
+    "consumer": {
+      "key": "components.consumer",
+      "enabled": true,
+      "replicas": 1,
+      "cpu": "50m",
+      "memory": "128Mi",
+      "scaling": false,
+      "controller": null,
+      "minimum": null,
+      "maximum": null
+    }
+  }
+}
