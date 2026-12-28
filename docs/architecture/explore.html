@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Architecture explorer · Resana</title>
+<style>
+:root{color-scheme:dark;--line:#2e3032;--mid:#b5b8bb;--white:#f4f5f6;--bg:#090a0b;font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--white)}
+*{box-sizing:border-box}
+body,figure,h1,h2,h3,p,dl,dd{margin:0}
+body{max-width:1536px;margin:auto;padding:0 clamp(16px,4vw,64px) 64px}
+a{color:inherit;text-underline-offset:.24em}
+header,header nav,.tools,.toolbar,.links,.step,.options{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header,.toolbar{justify-content:space-between}
+header{min-height:74px;border-bottom:1px solid var(--line);padding:16px 0}
+header a,.links a,.toolbar a,button,.step{display:inline-flex;align-items:center;gap:9px;font:inherit;font-size:.875rem;text-decoration:none}
+header a,.links a,.toolbar a{min-height:36px;color:var(--mid)}
+a:hover,button:hover{color:white}
+header nav{gap:22px}
+svg.ui{width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+button,select,input{border:1px solid #3e4144;background:#121416;min-height:42px;font-family:inherit;color:inherit;border-radius:8px;padding:8px 13px}
+button,select{cursor:pointer}
+button:hover{border-color:#8b8e91;background:#1c1e20}
+:focus-visible{outline:2px solid white;outline-offset:4px}
+a:focus-visible{text-decoration:underline}
+h1,h2,h3,dd{letter-spacing:-.035em;line-height:1.17}
+h1{font-size:clamp(1.85rem,3vw,2.65rem)}
+h2{font-size:clamp(1.5rem,2vw,2.1rem)}
+h3{font-size:1.35rem}
+p,small{color:var(--mid)}
+.eyebrow{display:block;font:600 .72rem/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.1em;margin-bottom:11px;color:#b8bbbe}
+.toolbar{padding:36px 0 26px;gap:22px}
+.toolbar p{margin-top:8px;max-width:73ch;font-size:.95rem}
+.tools{gap:6px}
+.tools button[aria-pressed=true]{background:var(--white);color:#111}
+figure{display:grid;grid-template-columns:minmax(0,2.9fr) minmax(300px,1fr);align-items:stretch;border-block:1px solid var(--line)}
+#map{display:grid;align-content:center;min-width:0;padding:16px 0}
+#map>svg{width:100%;height:auto;display:block}
+#map .service{cursor:pointer}
+#map .service[aria-pressed=true]>path{fill:#292d30;stroke:#fff;stroke-width:3.5px}
+#map .service:focus-visible>path{stroke:#fff;stroke-width:5px;stroke-dasharray:7 4}
+#map [id^=route-].quiet>path,#map [id^=route-].quiet>polygon{opacity:.37}
+#map [id^=route-].quiet>text{fill:#979ba1}
+#compact{display:none}
+#compact svg{width:20px;height:20px;display:block}
+#compact button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;font-weight:550;font-size:.83rem;line-height:1.3;text-wrap:balance;overflow-wrap:anywhere}
+#compact button[aria-pressed=true]{border-color:var(--white);background:#2e3134}
+#compact button[data-near]{border-color:#82878c}
+#map [id^=route-].lit>path{stroke:#fff;stroke-width:3}
+#map [id^=route-].lit>text{fill:#fff;font-weight:700}
+#map .service[data-near]>path{stroke:#dbdcdf;stroke-width:2.3}
+figcaption{border-inline-start:1px solid var(--line);padding:28px 0 28px clamp(18px,2.1vw,36px)}
+figcaption select{font-size:1rem;max-width:100%;width:100%;margin-bottom:22px}
+#detail p{font-size:.94rem;line-height:1.55;margin-top:10px}
+#neighbors{margin-top:18px}
+.step{display:flex;flex-wrap:nowrap;gap:12px;border-top:1px solid var(--line);padding:13px 2px;justify-content:space-between;line-height:1.4}
+.step strong{display:block;font-weight:550}
+.step small{font-size:.78rem;display:block;margin-top:4px}
+.step:hover{background:#141618}
+.links{gap:20px;margin:12px 0 28px}
+#sizing{padding-top:4px}
+#sizing .toolbar{padding-block:28px 20px;align-items:flex-end}
+dl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border-block:1px solid var(--line);padding:17px 0 20px}
+dt{font-size:.83rem;color:var(--mid)}
+dd{font-size:clamp(1.15rem,2.2vw,2.1rem);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;margin-top:6px}
+table{width:100%;text-align:left;border-collapse:collapse;font-size:.93rem;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--line);padding:12px clamp(4px,1.2vw,18px) 12px 0}
+th{font-weight:500}
+thead th{color:var(--mid);font-size:.8rem}
+td:last-child,th:last-child{text-align:right;padding-right:0}
+th code{display:block;font-size:.8rem;color:var(--mid);font-weight:400;letter-spacing:normal}
+input{width:95px;font-size:1rem;padding-inline:9px;text-align:center}
+input:invalid{border-style:dashed;border-color:white}
+#note{margin:16px 0;font-size:.91rem;max-width:86ch}
+#sizing .links{margin:16px 0}
+[hidden]{display:none!important}
+noscript p{padding:24px 0}
+@media (prefers-reduced-motion:no-preference){.service>path,#map [id^=route-],button,a{transition:stroke-width .16s,opacity .16s,background .16s,fill .16s}}
+@media(max-width:1080px){
+ figure{grid-template-columns:1fr}
+ figcaption{border-inline-start:0;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:22px;padding:22px 0}
+ #neighbors{margin:0}
+ .step:first-child{border:none;padding-top:4px}
+}
+@media(max-width:790px){
+ #map{display:none}
+ #compact{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(88px,auto));padding:12px 0}
+ #compact button{padding:9px 5px}
+ .options{gap:8px}
+ .options button{padding:8px 9px;font-size:.81rem}
+}
+@media(max-width:700px){
+ body{padding-bottom:32px}
+ header,header nav,.links{gap:14px}
+ header{padding-block:10px;min-height:56px}
+ header a,.links a,.toolbar a{font-size:.81rem;min-height:40px}
+ .toolbar{padding:24px 0 15px;gap:16px}
+ .tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:6px}
+ .tools button{font-size:.84rem;padding:7px 5px;gap:6px;justify-content:center}
+ .tools button svg{width:16px}
+ #map{padding:5px 0}
+ figcaption{display:block;padding:14px 0}
+ figcaption select{margin-bottom:16px}
+ #neighbors{margin-top:18px}
+ #neighbors .step{border-top:1px solid var(--line);padding:12px 1px}
+ .links{margin-block:9px;gap:14px}
+ table,tbody{display:block}
+ thead{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(100%)}
+ tr{display:grid;grid-template-columns:1fr 1fr;align-items:center;border-bottom:1px solid var(--line);padding:12px 0;gap:5px}
+ th,td{padding:2px 0;border:0;font-size:.9rem;overflow-wrap:anywhere}
+ th[scope=row]{grid-column:1/-1}
+ td::before{content:attr(data-label);display:block;font-size:.76rem;color:var(--mid)}
+ td:last-child{text-align:right;grid-column:2;grid-row:2/4}
+ input{width:88px;margin-top:4px}
+ dt{font-size:.75rem}
+ dd{font-size:1.15rem}
+ #sizing .toolbar{padding-top:24px}
+}
+@media(max-width:790px){ #map:only-child{display:block} }
+@media(max-width:390px){.tools button{flex-direction:column;gap:2px}header{gap:4px}header nav{gap:16px}header a svg.ui{width:16px}#compact button{font-size:.75rem}dd{font-size:1.03rem;letter-spacing:-.04em}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+<defs>
+ <path id="i-book" d="M12 6Q8 3 2 5v15q6-2 10 0 4-2 10 0V5q-6-2-10 1v14"/>
+ <path id="i-map" d="M3 3h6v6H3zM3 15h6v6H3zM15 9h6v6h-6zM9 6h3v12H9M12 12h3"/>
+ <path id="i-ai" d="M4 6h16a2 2 0 0 1 2 2v10H2V8q0-2 2-2ZM8 11v2m8-2v2M12 6V2H9"/>
+ <path id="i-safe" d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6ZM8 12l3 3 5-6"/>
+ <path id="i-arrow" d="M4 12h16m-6-6 6 6-6 6"/>
+ <path id="i-cube" d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M7 5l9 5"/>
+ <path id="i-text" d="M5 2h10l4 4v16H5zM9 11h6m-6 5h6M14 2v5h5"/>
+ <path id="i-image" d="M3 3h18v18H3zM3 17l5-6 3 3 3-4 7 7M8 7h.1"/>
+ <path id="i-scale" d="M3 9V3h6M3 3l7 7M15 3h6v6M21 3l-7 7M21 15v6h-6m6 0-7-7M9 21H3v-6m0 6 7-7"/>
+ <path id="i-restore" d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/>
+ <path id="i-code" d="m8 6-6 6 6 6M16 6l6 6-6 6M14 3l-4 18"/>
+</defs>
+</svg>
+<header>
+  <a href="../explore.html?lang=en"><svg class="ui" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-book"/></svg>Product guide</a>
+  <nav aria-label="Architecture">
+    <a href="#diagram"><svg class="ui" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-map"/></svg>Map</a>
+    <a href="#sizing"><svg class="ui" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cube"/></svg>Kubernetes</a>
+    <a href="render.md"><svg class="ui" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-code"/></svg>Source</a>
+  </nav>
+</header>
+<main>
+<section id="diagram" aria-labelledby="heading">
+  <div class="toolbar">
+    <div><h1 id="heading">Trace a request</h1><p>Select a component to follow its connections, or choose a starting point.</p></div>
+    <div class="tools" role="group" aria-label="Starting point" hidden>
+      <button data-start="client"><svg class="ui" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-map"/></svg>Product</button>
+      <button data-start="assistant"><svg class="ui" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ai"/></svg>Copilot</button>
+      <button data-start="review"><svg class="ui" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-safe"/></svg>Approval</button>
+    </div>
+  </div>
+  <figure>
+    <div id="map"><svg xmlns="http://www.w3.org/2000/svg" width="1440" height="908" viewBox="0 0 1440 908" lang="en" role="img" aria-labelledby="name summary"><title id="name">Vitrin  /  System design</title><desc id="summary">From a private résumé to a controlled share link</desc><style>.service:hover>path,.service:focus>path{stroke:#fff;stroke-width:2.6px}.service:focus{outline:none}</style><rect width="100%" height="100%" fill="#090a0b"/><g font-family="Liberation Sans,Arial,sans-serif"><g transform="translate(55 35) scale(0.55000)"><title>vitrin icon</title><defs><radialGradient id="ivitrindbg" cx="30%" cy="22%" r="95%"><stop offset="0" stop-color="#151B36"/><stop offset="1" stop-color="#060912"/></radialGradient><radialGradient id="ivitrindamb" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#38BDF8" stop-opacity="0.26"/><stop offset="0.55" stop-color="#FF5C47" stop-opacity="0.09"/><stop offset="1" stop-color="#38BDF8" stop-opacity="0"/></radialGradient><filter id="ivitrindblur" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="3.6"/></filter><clipPath id="ivitrindclip"><path d="M100.00 50.00 L99.99 61.64 L99.97 65.36 L99.94 68.06 L99.89 70.26 L99.83 72.14 L99.75 73.81 L99.66 75.31 L99.56 76.68 L99.44 77.94 L99.31 79.12 L99.17 80.22 L99.01 81.26 L98.83 82.24 L98.64 83.17 L98.44 84.05 L98.22 84.89 L97.99 85.69 L97.74 86.46 L97.48 87.19 L97.20 87.89 L96.91 88.57 L96.60 89.21 L96.28 89.83 L95.94 90.43 L95.58 91.00 L95.20 91.54 L94.81 92.07 L94.40 92.58 L93.97 93.06 L93.53 93.53 L93.06 93.97 L92.58 94.40 L92.07 94.81 L91.54 95.20 L91.00 95.58 L90.43 95.94 L89.83 96.28 L89.21 96.60 L88.57 96.91 L87.89 97.20 L87.19 97.48 L86.46 97.74 L85.69 97.99 L84.89 98.22 L84.05 98.44 L83.17 98.64 L82.24 98.83 L81.26 99.01 L80.22 99.17 L79.12 99.31 L77.94 99.44 L76.68 99.56 L75.31 99.66 L73.81 99.75 L72.14 99.83 L70.26 99.89 L68.06 99.94 L65.36 99.97 L61.64 99.99 L50.00 100.00 L38.36 99.99 L34.64 99.97 L31.94 99.94 L29.74 99.89 L27.86 99.83 L26.19 99.75 L24.69 99.66 L23.32 99.56 L22.06 99.44 L20.88 99.31 L19.78 99.17 L18.74 99.01 L17.76 98.83 L16.83 98.64 L15.95 98.44 L15.11 98.22 L14.31 97.99 L13.54 97.74 L12.81 97.48 L12.11 97.20 L11.43 96.91 L10.79 96.60 L10.17 96.28 L9.57 95.94 L9.00 95.58 L8.46 95.20 L7.93 94.81 L7.42 94.40 L6.94 93.97 L6.47 93.53 L6.03 93.06 L5.60 92.58 L5.19 92.07 L4.80 91.54 L4.42 91.00 L4.06 90.43 L3.72 89.83 L3.40 89.21 L3.09 88.57 L2.80 87.89 L2.52 87.19 L2.26 86.46 L2.01 85.69 L1.78 84.89 L1.56 84.05 L1.36 83.17 L1.17 82.24 L0.99 81.26 L0.83 80.22 L0.69 79.12 L0.56 77.94 L0.44 76.68 L0.34 75.31 L0.25 73.81 L0.17 72.14 L0.11 70.26 L0.06 68.06 L0.03 65.36 L0.01 61.64 L0.00 50.00 L0.01 38.36 L0.03 34.64 L0.06 31.94 L0.11 29.74 L0.17 27.86 L0.25 26.19 L0.34 24.69 L0.44 23.32 L0.56 22.06 L0.69 20.88 L0.83 19.78 L0.99 18.74 L1.17 17.76 L1.36 16.83 L1.56 15.95 L1.78 15.11 L2.01 14.31 L2.26 13.54 L2.52 12.81 L2.80 12.11 L3.09 11.43 L3.40 10.79 L3.72 10.17 L4.06 9.57 L4.42 9.00 L4.80 8.46 L5.19 7.93 L5.60 7.42 L6.03 6.94 L6.47 6.47 L6.94 6.03 L7.42 5.60 L7.93 5.19 L8.46 4.80 L9.00 4.42 L9.57 4.06 L10.17 3.72 L10.79 3.40 L11.43 3.09 L12.11 2.80 L12.81 2.52 L13.54 2.26 L14.31 2.01 L15.11 1.78 L15.95 1.56 L16.83 1.36 L17.76 1.17 L18.74 0.99 L19.78 0.83 L20.88 0.69 L22.06 0.56 L23.32 0.44 L24.69 0.34 L26.19 0.25 L27.86 0.17 L29.74 0.11 L31.94 0.06 L34.64 0.03 L38.36 0.01 L50.00 0.00 L61.64 0.01 L65.36 0.03 L68.06 0.06 L70.26 0.11 L72.14 0.17 L73.81 0.25 L75.31 0.34 L76.68 0.44 L77.94 0.56 L79.12 0.69 L80.22 0.83 L81.26 0.99 L82.24 1.17 L83.17 1.36 L84.05 1.56 L84.89 1.78 L85.69 2.01 L86.46 2.26 L87.19 2.52 L87.89 2.80 L88.57 3.09 L89.21 3.40 L89.83 3.72 L90.43 4.06 L91.00 4.42 L91.54 4.80 L92.07 5.19 L92.58 5.60 L93.06 6.03 L93.53 6.47 L93.97 6.94 L94.40 7.42 L94.81 7.93 L95.20 8.46 L95.58 9.00 L95.94 9.57 L96.28 10.17 L96.60 10.79 L96.91 11.43 L97.20 12.11 L97.48 12.81 L97.74 13.54 L97.99 14.31 L98.22 15.11 L98.44 15.95 L98.64 16.83 L98.83 17.76 L99.01 18.74 L99.17 19.78 L99.31 20.88 L99.44 22.06 L99.56 23.32 L99.66 24.69 L99.75 26.19 L99.83 27.86 L99.89 29.74 L99.94 31.94 L99.97 34.64 L99.99 38.36 Z"/></clipPath></defs><g clip-path="url(#ivitrindclip)"><path d="M100.00 50.00 L99.99 61.64 L99.97 65.36 L99.94 68.06 L99.89 70.26 L99.83 72.14 L99.75 73.81 L99.66 75.31 L99.56 76.68 L99.44 77.94 L99.31 79.12 L99.17 80.22 L99.01 81.26 L98.83 82.24 L98.64 83.17 L98.44 84.05 L98.22 84.89 L97.99 85.69 L97.74 86.46 L97.48 87.19 L97.20 87.89 L96.91 88.57 L96.60 89.21 L96.28 89.83 L95.94 90.43 L95.58 91.00 L95.20 91.54 L94.81 92.07 L94.40 92.58 L93.97 93.06 L93.53 93.53 L93.06 93.97 L92.58 94.40 L92.07 94.81 L91.54 95.20 L91.00 95.58 L90.43 95.94 L89.83 96.28 L89.21 96.60 L88.57 96.91 L87.89 97.20 L87.19 97.48 L86.46 97.74 L85.69 97.99 L84.89 98.22 L84.05 98.44 L83.17 98.64 L82.24 98.83 L81.26 99.01 L80.22 99.17 L79.12 99.31 L77.94 99.44 L76.68 99.56 L75.31 99.66 L73.81 99.75 L72.14 99.83 L70.26 99.89 L68.06 99.94 L65.36 99.97 L61.64 99.99 L50.00 100.00 L38.36 99.99 L34.64 99.97 L31.94 99.94 L29.74 99.89 L27.86 99.83 L26.19 99.75 L24.69 99.66 L23.32 99.56 L22.06 99.44 L20.88 99.31 L19.78 99.17 L18.74 99.01 L17.76 98.83 L16.83 98.64 L15.95 98.44 L15.11 98.22 L14.31 97.99 L13.54 97.74 L12.81 97.48 L12.11 97.20 L11.43 96.91 L10.79 96.60 L10.17 96.28 L9.57 95.94 L9.00 95.58 L8.46 95.20 L7.93 94.81 L7.42 94.40 L6.94 93.97 L6.47 93.53 L6.03 93.06 L5.60 92.58 L5.19 92.07 L4.80 91.54 L4.42 91.00 L4.06 90.43 L3.72 89.83 L3.40 89.21 L3.09 88.57 L2.80 87.89 L2.52 87.19 L2.26 86.46 L2.01 85.69 L1.78 84.89 L1.56 84.05 L1.36 83.17 L1.17 82.24 L0.99 81.26 L0.83 80.22 L0.69 79.12 L0.56 77.94 L0.44 76.68 L0.34 75.31 L0.25 73.81 L0.17 72.14 L0.11 70.26 L0.06 68.06 L0.03 65.36 L0.01 61.64 L0.00 50.00 L0.01 38.36 L0.03 34.64 L0.06 31.94 L0.11 29.74 L0.17 27.86 L0.25 26.19 L0.34 24.69 L0.44 23.32 L0.56 22.06 L0.69 20.88 L0.83 19.78 L0.99 18.74 L1.17 17.76 L1.36 16.83 L1.56 15.95 L1.78 15.11 L2.01 14.31 L2.26 13.54 L2.52 12.81 L2.80 12.11 L3.09 11.43 L3.40 10.79 L3.72 10.17 L4.06 9.57 L4.42 9.00 L4.80 8.46 L5.19 7.93 L5.60 7.42 L6.03 6.94 L6.47 6.47 L6.94 6.03 L7.42 5.60 L7.93 5.19 L8.46 4.80 L9.00 4.42 L9.57 4.06 L10.17 3.72 L10.79 3.40 L11.43 3.09 L12.11 2.80 L12.81 2.52 L13.54 2.26 L14.31 2.01 L15.11 1.78 L15.95 1.56 L16.83 1.36 L17.76 1.17 L18.74 0.99 L19.78 0.83 L20.88 0.69 L22.06 0.56 L23.32 0.44 L24.69 0.34 L26.19 0.25 L27.86 0.17 L29.74 0.11 L31.94 0.06 L34.64 0.03 L38.36 0.01 L50.00 0.00 L61.64 0.01 L65.36 0.03 L68.06 0.06 L70.26 0.11 L72.14 0.17 L73.81 0.25 L75.31 0.34 L76.68 0.44 L77.94 0.56 L79.12 0.69 L80.22 0.83 L81.26 0.99 L82.24 1.17 L83.17 1.36 L84.05 1.56 L84.89 1.78 L85.69 2.01 L86.46 2.26 L87.19 2.52 L87.89 2.80 L88.57 3.09 L89.21 3.40 L89.83 3.72 L90.43 4.06 L91.00 4.42 L91.54 4.80 L92.07 5.19 L92.58 5.60 L93.06 6.03 L93.53 6.47 L93.97 6.94 L94.40 7.42 L94.81 7.93 L95.20 8.46 L95.58 9.00 L95.94 9.57 L96.28 10.17 L96.60 10.79 L96.91 11.43 L97.20 12.11 L97.48 12.81 L97.74 13.54 L97.99 14.31 L98.22 15.11 L98.44 15.95 L98.64 16.83 L98.83 17.76 L99.01 18.74 L99.17 19.78 L99.31 20.88 L99.44 22.06 L99.56 23.32 L99.66 24.69 L99.75 26.19 L99.83 27.86 L99.89 29.74 L99.94 31.94 L99.97 34.64 L99.99 38.36 Z" fill="url(#ivitrindbg)"/><circle cx="50" cy="52" r="46" fill="url(#ivitrindamb)"/><g filter="url(#ivitrindblur)" opacity="0.85"><g transform="translate(50.00,50.00) scale(0.8251) translate(-50.00,-50.00)"><linearGradient id="ivitrindb" gradientUnits="userSpaceOnUse" x1="18" y1="50" x2="82" y2="50"><stop offset="0.000" stop-color="#FF9A4D"/><stop offset="0.333" stop-color="#FF5C47"/><stop offset="0.667" stop-color="#8B5CF6"/><stop offset="1.000" stop-color="#38BDF8"/></linearGradient><path d="M36 16 H64 Q74 16 74 26 V74 Q74 84 64 84 H36 Q26 84 26 74 V26 Q26 16 36 16" fill="none" stroke="url(#ivitrindb)" stroke-width="13.0" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="37" r="7.5" fill="#FF9A4D"/><path d="M37 65 A13 11 0 0 1 63 65" fill="none" stroke="#38BDF8" stroke-width="13.0" stroke-linecap="round" stroke-linejoin="round"/></g></g><g transform="translate(50.00,50.00) scale(0.8251) translate(-50.00,-50.00)"><linearGradient id="ivitrindm" gradientUnits="userSpaceOnUse" x1="18" y1="50" x2="82" y2="50"><stop offset="0.000" stop-color="#FF9A4D"/><stop offset="0.333" stop-color="#FF5C47"/><stop offset="0.667" stop-color="#8B5CF6"/><stop offset="1.000" stop-color="#38BDF8"/></linearGradient><path d="M36 16 H64 Q74 16 74 26 V74 Q74 84 64 84 H36 Q26 84 26 74 V26 Q26 16 36 16" fill="none" stroke="url(#ivitrindm)" stroke-width="13.0" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="37" r="7.5" fill="#FF9A4D"/><path d="M37 65 A13 11 0 0 1 63 65" fill="none" stroke="#38BDF8" stroke-width="13.0" stroke-linecap="round" stroke-linejoin="round"/></g></g><path d="M100.00 50.00 L99.99 61.64 L99.97 65.36 L99.94 68.06 L99.89 70.26 L99.83 72.14 L99.75 73.81 L99.66 75.31 L99.56 76.68 L99.44 77.94 L99.31 79.12 L99.17 80.22 L99.01 81.26 L98.83 82.24 L98.64 83.17 L98.44 84.05 L98.22 84.89 L97.99 85.69 L97.74 86.46 L97.48 87.19 L97.20 87.89 L96.91 88.57 L96.60 89.21 L96.28 89.83 L95.94 90.43 L95.58 91.00 L95.20 91.54 L94.81 92.07 L94.40 92.58 L93.97 93.06 L93.53 93.53 L93.06 93.97 L92.58 94.40 L92.07 94.81 L91.54 95.20 L91.00 95.58 L90.43 95.94 L89.83 96.28 L89.21 96.60 L88.57 96.91 L87.89 97.20 L87.19 97.48 L86.46 97.74 L85.69 97.99 L84.89 98.22 L84.05 98.44 L83.17 98.64 L82.24 98.83 L81.26 99.01 L80.22 99.17 L79.12 99.31 L77.94 99.44 L76.68 99.56 L75.31 99.66 L73.81 99.75 L72.14 99.83 L70.26 99.89 L68.06 99.94 L65.36 99.97 L61.64 99.99 L50.00 100.00 L38.36 99.99 L34.64 99.97 L31.94 99.94 L29.74 99.89 L27.86 99.83 L26.19 99.75 L24.69 99.66 L23.32 99.56 L22.06 99.44 L20.88 99.31 L19.78 99.17 L18.74 99.01 L17.76 98.83 L16.83 98.64 L15.95 98.44 L15.11 98.22 L14.31 97.99 L13.54 97.74 L12.81 97.48 L12.11 97.20 L11.43 96.91 L10.79 96.60 L10.17 96.28 L9.57 95.94 L9.00 95.58 L8.46 95.20 L7.93 94.81 L7.42 94.40 L6.94 93.97 L6.47 93.53 L6.03 93.06 L5.60 92.58 L5.19 92.07 L4.80 91.54 L4.42 91.00 L4.06 90.43 L3.72 89.83 L3.40 89.21 L3.09 88.57 L2.80 87.89 L2.52 87.19 L2.26 86.46 L2.01 85.69 L1.78 84.89 L1.56 84.05 L1.36 83.17 L1.17 82.24 L0.99 81.26 L0.83 80.22 L0.69 79.12 L0.56 77.94 L0.44 76.68 L0.34 75.31 L0.25 73.81 L0.17 72.14 L0.11 70.26 L0.06 68.06 L0.03 65.36 L0.01 61.64 L0.00 50.00 L0.01 38.36 L0.03 34.64 L0.06 31.94 L0.11 29.74 L0.17 27.86 L0.25 26.19 L0.34 24.69 L0.44 23.32 L0.56 22.06 L0.69 20.88 L0.83 19.78 L0.99 18.74 L1.17 17.76 L1.36 16.83 L1.56 15.95 L1.78 15.11 L2.01 14.31 L2.26 13.54 L2.52 12.81 L2.80 12.11 L3.09 11.43 L3.40 10.79 L3.72 10.17 L4.06 9.57 L4.42 9.00 L4.80 8.46 L5.19 7.93 L5.60 7.42 L6.03 6.94 L6.47 6.47 L6.94 6.03 L7.42 5.60 L7.93 5.19 L8.46 4.80 L9.00 4.42 L9.57 4.06 L10.17 3.72 L10.79 3.40 L11.43 3.09 L12.11 2.80 L12.81 2.52 L13.54 2.26 L14.31 2.01 L15.11 1.78 L15.95 1.56 L16.83 1.36 L17.76 1.17 L18.74 0.99 L19.78 0.83 L20.88 0.69 L22.06 0.56 L23.32 0.44 L24.69 0.34 L26.19 0.25 L27.86 0.17 L29.74 0.11 L31.94 0.06 L34.64 0.03 L38.36 0.01 L50.00 0.00 L61.64 0.01 L65.36 0.03 L68.06 0.06 L70.26 0.11 L72.14 0.17 L73.81 0.25 L75.31 0.34 L76.68 0.44 L77.94 0.56 L79.12 0.69 L80.22 0.83 L81.26 0.99 L82.24 1.17 L83.17 1.36 L84.05 1.56 L84.89 1.78 L85.69 2.01 L86.46 2.26 L87.19 2.52 L87.89 2.80 L88.57 3.09 L89.21 3.40 L89.83 3.72 L90.43 4.06 L91.00 4.42 L91.54 4.80 L92.07 5.19 L92.58 5.60 L93.06 6.03 L93.53 6.47 L93.97 6.94 L94.40 7.42 L94.81 7.93 L95.20 8.46 L95.58 9.00 L95.94 9.57 L96.28 10.17 L96.60 10.79 L96.91 11.43 L97.20 12.11 L97.48 12.81 L97.74 13.54 L97.99 14.31 L98.22 15.11 L98.44 15.95 L98.64 16.83 L98.83 17.76 L99.01 18.74 L99.17 19.78 L99.31 20.88 L99.44 22.06 L99.56 23.32 L99.66 24.69 L99.75 26.19 L99.83 27.86 L99.89 29.74 L99.94 31.94 L99.97 34.64 L99.99 38.36 Z" fill="none" stroke="#FFFFFF" stroke-opacity="0.1" stroke-width="0.6"/></g><text x="132" y="57" font-size="30" font-weight="700" text-anchor="start" letter-spacing="-0.55" fill="#fafafa">Vitrin  /  System design</text><text x="132" y="88" font-size="19" font-weight="400" text-anchor="start" letter-spacing="0" fill="#bcc1c8">From a private résumé to a controlled share link</text><path d="M966 66h49" stroke="#f4f5f6" stroke-width="2"/><text x="1025" y="72" font-size="17" font-weight="400" text-anchor="start" letter-spacing="0" fill="#d0d3d7">Data flow</text><path d="M1144 66h49" stroke="#aaafb8" stroke-width="2" stroke-dasharray="6 5"/><text x="1203" y="72" font-size="17" font-weight="400" text-anchor="start" letter-spacing="0" fill="#d0d3d7">Conditional path</text><g id="route-client-api"><title>HTTPS</title><path fill="none" stroke="#f4f5f6" stroke-width="2" d="M427.22,205C459.17,205 492.46,205 524.64,205" />
+<polygon fill="#f4f5f6" stroke="#f4f5f6" stroke-width="2" points="524.69,201.85 533.69,205 524.69,208.15 524.69,201.85" />
+<text x="480.5" y="191.0" font-size="16" font-weight="400" text-anchor="middle" letter-spacing="0" fill="#c8cbd0">HTTPS</text></g><g id="route-api-store"><title>SQL</title><path fill="none" stroke="#f4f5f6" stroke-width="2" d="M906.22,205C938.17,205 971.46,205 1003.64,205" />
+<polygon fill="#f4f5f6" stroke="#f4f5f6" stroke-width="2" points="1003.69,201.85 1012.69,205 1003.69,208.15 1003.69,201.85" />
+<text x="959.5" y="191.0" font-size="16" font-weight="400" text-anchor="middle" letter-spacing="0" fill="#c8cbd0">SQL</text></g><g id="route-assistant-gateway"><title>Tools</title><path fill="none" stroke="#f4f5f6" stroke-width="2" d="M427.22,442C459.17,442 492.46,442 524.64,442" />
+<polygon fill="#f4f5f6" stroke="#f4f5f6" stroke-width="2" points="524.69,438.85 533.69,442 524.69,445.15 524.69,438.85" />
+<text x="480.5" y="428.0" font-size="16" font-weight="400" text-anchor="middle" letter-spacing="0" fill="#c8cbd0">Tools</text></g><g id="route-gateway-api"><title>Scoped request</title><path fill="none" stroke="#f4f5f6" stroke-width="2" d="M720,373.45C720,345.2 720,312.32 720,283.14" />
+<polygon fill="#f4f5f6" stroke="#f4f5f6" stroke-width="2" points="716.85,282.81 720,273.81 723.15,282.81 716.85,282.81" />
+<text x="737.0" y="323.5" font-size="16" font-weight="400" text-anchor="start" letter-spacing="0" fill="#c8cbd0">Scoped request</text></g><g id="route-assistant-model"><title>When needed</title><path fill="none" stroke="#aaafb8" stroke-width="2" stroke-dasharray="5,2" d="M241,510.55C241,538.8 241,571.68 241,600.86" />
+<polygon fill="#aaafb8" stroke="#aaafb8" stroke-width="2" points="244.15,601.19 241,610.19 237.85,601.19 244.15,601.19" />
+<text x="258.0" y="560.5" font-size="16" font-weight="400" text-anchor="start" letter-spacing="0" fill="#c8cbd0">When needed</text></g><g id="route-gateway-review"><title>If required</title><path fill="none" stroke="#aaafb8" stroke-width="2" stroke-dasharray="5,2" d="M720,519.87C720,545.95 720,575.02 720,601.1" />
+<polygon fill="#aaafb8" stroke="#aaafb8" stroke-width="2" points="716.85,519.55 720,510.55 723.15,519.55 716.85,519.55" />
+<polygon fill="#aaafb8" stroke="#aaafb8" stroke-width="2" points="723.15,601.19 720,610.19 716.85,601.19 723.15,601.19" />
+<text x="737.0" y="560.5" font-size="16" font-weight="400" text-anchor="start" letter-spacing="0" fill="#c8cbd0">If required</text></g><g id="route-store-work"><title>Read outbox</title><path fill="none" stroke="#f4f5f6" stroke-width="2" d="M1199,273.55C1199,301.8 1199,334.68 1199,363.86" />
+<polygon fill="#f4f5f6" stroke="#f4f5f6" stroke-width="2" points="1202.15,364.19 1199,373.19 1195.85,364.19 1202.15,364.19" />
+<text x="1216.0" y="323.5" font-size="16" font-weight="400" text-anchor="start" letter-spacing="0" fill="#c8cbd0">Read outbox</text></g><g id="route-work-connection"><title>Exchange events</title><path fill="none" stroke="#f4f5f6" stroke-width="2" d="M1199,519.87C1199,545.95 1199,575.02 1199,601.1" />
+<polygon fill="#f4f5f6" stroke="#f4f5f6" stroke-width="2" points="1195.85,519.55 1199,510.55 1202.15,519.55 1195.85,519.55" />
+<polygon fill="#f4f5f6" stroke="#f4f5f6" stroke-width="2" points="1202.15,601.19 1199,610.19 1195.85,601.19 1202.15,601.19" />
+<text x="1216.0" y="560.5" font-size="16" font-weight="400" text-anchor="start" letter-spacing="0" fill="#c8cbd0">Exchange events</text></g><g id="node-client" class="service" tabindex="0" role="group" aria-label="Résumé workspace. Editor and private previews. Recipient link settings"><title>Résumé workspace. Editor and private previews. Recipient link settings</title><path fill="#121416" stroke="#40454b" stroke-width="1.55" d="M415,136.5C415,136.5 67,136.5 67,136.5 61,136.5 55,142.5 55,148.5 55,148.5 55,261.5 55,261.5 55,267.5 61,273.5 67,273.5 67,273.5 415,273.5 415,273.5 421,273.5 427,267.5 427,261.5 427,261.5 427,148.5 427,148.5 427,142.5 421,136.5 415,136.5" />
+<g transform="translate(80 158) scale(1.1250)" fill="none" stroke="#fafafa" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M3 20v-1a6 6 0 0 1 6-6h1a6 6 0 0 1 6 6v1 M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M17 4a3 3 0 0 1 0 6 M18 14q4 1 4 6"/></g><text x="122" y="181" font-size="23" font-weight="700" text-anchor="start" letter-spacing="0" fill="#ffffff">Résumé workspace</text><text x="81" y="215" font-size="18" font-weight="400" text-anchor="start" letter-spacing="0" fill="#c6c9cf">Editor and private previews</text><text x="81" y="242" font-size="18" font-weight="400" text-anchor="start" letter-spacing="0" fill="#c6c9cf">Recipient link settings</text></g><g id="node-api" class="service" tabindex="0" role="group" aria-label="Vitrin API. Résumé versions and access. Facts and import requests"><title>Vitrin API. Résumé versions and access. Facts and import requests</title><path fill="#1d2023" stroke="#b3b7bf" stroke-width="1.55" d="M894,136.5C894,136.5 546,136.5 546,136.5 540,136.5 534,142.5 534,148.5 534,148.5 534,261.5 534,261.5 534,267.5 540,273.5 546,273.5 546,273.5 894,273.5 894,273.5 900,273.5 906,267.5 906,261.5 906,261.5 906,148.5 906,148.5 906,142.5 900,136.5 894,136.5" />
+<g transform="translate(559 158) scale(1.1250)" fill="none" stroke="#fafafa" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M8 5 2 12l6 7M16 5l6 7-6 7M14 3l-4 18"/></g><text x="601" y="181" font-size="23" font-weight="700" text-anchor="start" letter-spacing="0" fill="#ffffff">Vitrin API</text><text x="560" y="215" font-size="18" font-weight="400" text-anchor="start" letter-spacing="0" fill="#e1e3e6">Résumé versions and access</text><text x="560" y="242" font-size="18" font-weight="400" text-anchor="start" letter-spacing="0" fill="#c6c9cf">Facts and import requests</text></g><g id="node-store" class="service" tabindex="0" role="group" aria-label="PostgreSQL. Versions and facts. Share permissions and outbox"><title>PostgreSQL. Versions and facts. Share permissions and outbox</title><path fill="#121416" stroke="#40454b" stroke-width="1.55" d="M1373,136.5C1373,136.5 1025,136.5 1025,136.5 1019,136.5 1013,142.5 1013,148.5 1013,148.5 1013,261.5 1013,261.5 1013,267.5 1019,273.5 1025,273.5 1025,273.5 1373,273.5 1373,273.5 1379,273.5 1385,267.5 1385,261.5 1385,261.5 1385,148.5 1385,148.5 1385,142.5 1379,136.5 1373,136.5" />
+<g transform="translate(1038 158) scale(1.1250)" fill="none" stroke="#fafafa" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M3 6a9 3.5 0 1 0 18 0 9 3.5 0 1 0-18 0v12a9 3.5 0 0 0 18 0V6 M3 12a9 3.5 0 0 0 18 0"/></g><text x="1080" y="181" font-size="23" font-weight="700" text-anchor="start" letter-spacing="0" fill="#ffffff">PostgreSQL</text><text x="1039" y="215" font-size="18" font-weight="400" text-anchor="start" letter-spacing="0" fill="#c6c9cf">Versions and facts</text><text x="1039" y="242" font-size="18" font-weight="400" text-anchor="start" letter-spacing="0" fill="#c6c9cf">Share permissions and outbox</text></g><g id="node-assistant" class="service" tabindex="0" role="group" aria-label="Resana Copilot. Guided tasks and free text. Signed-in user context"><title>Resana Copilot. Guided tasks and free text. Signed-in user context</title><path fill="#121416" stroke="#40454b" stroke-width="1.55" d="M415,373.5C415,373.5 67,373.5 67,373.5 61,373.5 55,379.5 55,385.5 55,385.5 55,498.5 55,498.5 55,504.5 61,510.5 67,510.5 67,510.5 415,510.5 415,510.5 421,510.5 427,504.5 427,498.5 427,498.5 427,385.5 427,385.5 427,379.5 421,373.5 415,373.5" />
+<g transform="translate(80 395) scale(1.1250)" fill="none" stroke="#fafafa" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M12 7V3H9 M5 7h14q2 0 2 2v9q0 2-2 2H5q-2 0-2-2V9q0-2 2-2 M8 12v3 M16 12v3 M1 12v3 M23 12v3"/></g><text x="122" y="418" font-size="23" font-weight="700" text-anchor="start" letter-spacing="0" fill="#ffffff">Resana Copilot</text><text x="81" y="452" font-size="18" font-weight="400" text-anchor="start" letter-spacing="0" fill="#c6c9cf">Guided tasks and free text</text><text x="81" y="479" font-size="18" font-weight="400" text-anchor="start" letter-spacing="0" fill="#c6c9cf">Signed-in user context</text></g><g id="node-gateway" class="service" tabindex="0" role="group" aria-label="Core tool gateway. MCP scopes and access rules. Delegated tool calls"><title>Core tool gateway. MCP scopes and access rules. Delegated tool calls</title><path fill="#1d2023" stroke="#b3b7bf" stroke-width="1.55" d="M894,373.5C894,373.5 546,373.5 546,373.5 540,373.5 534,379.5 534,385.5 534,385.5 534,498.5 534,498.5 534,504.5 540,510.5 546,510.5 546,510.5 894,510.5 894,510.5 900,510.5 906,504.5 906,498.5 906,498.5 906,385.5 906,385.5 906,379.5 900,373.5 894,373.5" />
+<g transform="translate(559 395) scale(1.1250)" fill="none" stroke="#fafafa" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M3 4h6v6H3zM3 14h6v6H3zM15 9h6v6h-6z M9 7h3v10H9M12 12h3"/></g><text x="601" y="418" font-size="23" font-weight="700" text-anchor="start" letter-spacing="0" fill="#ffffff">Core tool gateway</text><text x="560" y="452" font-size="18" font-weight="400" text-anchor="start" letter-spacing="0" fill="#e1e3e6">MCP scopes and access rules</text><text x="560" y="479" font-size="18" font-weight="400" text-anchor="start" letter-spacing="0" fill="#c6c9cf">Delegated tool calls</text></g><g id="node-model" class="service" tabindex="0" role="group" aria-label="Core model router. Eligible models and budgets. Provider access when enabled"><title>Core model router. Eligible models and budgets. Provider access when enabled</title><path fill="#121416" stroke="#40454b" stroke-width="1.55" d="M415,610.5C415,610.5 67,610.5 67,610.5 61,610.5 55,616.5 55,622.5 55,622.5 55,735.5 55,735.5 55,741.5 61,747.5 67,747.5 67,747.5 415,747.5 415,747.5 421,747.5 427,741.5 427,735.5 427,735.5 427,622.5 427,622.5 427,616.5 421,610.5 415,610.5" />
+<g transform="translate(80 632) scale(1.1250)" fill="none" stroke="#fafafa" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M12 2 2 7l10 5 10-5z M2 12l10 5 10-5 M2 17l10 5 10-5"/></g><text x="122" y="655" font-size="23" font-weight="700" text-anchor="start" letter-spacing="0" fill="#ffffff">Core model router</text><text x="81" y="689" font-size="18" font-weight="400" text-anchor="start" letter-spacing="0" fill="#c6c9cf">Eligible models and budgets</text><text x="81" y="716" font-size="18" font-weight="400" text-anchor="start" letter-spacing="0" fill="#c6c9cf">Provider access when enabled</text></g><g id="node-review" class="service" tabindex="0" role="group" aria-label="Human review. Inspect suggested changes. Confirm facts before sharing"><title>Human review. Inspect suggested changes. Confirm facts before sharing</title><path fill="#121416" stroke="#40454b" stroke-width="1.55" d="M894,610.5C894,610.5 546,610.5 546,610.5 540,610.5 534,616.5 534,622.5 534,622.5 534,735.5 534,735.5 534,741.5 540,747.5 546,747.5 546,747.5 894,747.5 894,747.5 900,747.5 906,741.5 906,735.5 906,735.5 906,622.5 906,622.5 906,616.5 900,610.5 894,610.5" />
+<g transform="translate(559 632) scale(1.1250)" fill="none" stroke="#fafafa" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M12 2Q7 5 3 5v6q0 7 9 11 9-4 9-11V5q-4 0-9-3z M8 12l3 3 5-6"/></g><text x="601" y="655" font-size="23" font-weight="700" text-anchor="start" letter-spacing="0" fill="#ffffff">Human review</text><text x="560" y="689" font-size="18" font-weight="400" text-anchor="start" letter-spacing="0" fill="#c6c9cf">Inspect suggested changes</text><text x="560" y="716" font-size="18" font-weight="400" text-anchor="start" letter-spacing="0" fill="#c6c9cf">Confirm facts before sharing</text></g><g id="node-work" class="service" tabindex="0" role="group" aria-label="Relay and consumer. Publish local changes. Read connected achievements"><title>Relay and consumer. Publish local changes. Read connected achievements</title><path fill="#121416" stroke="#40454b" stroke-width="1.55" d="M1373,373.5C1373,373.5 1025,373.5 1025,373.5 1019,373.5 1013,379.5 1013,385.5 1013,385.5 1013,498.5 1013,498.5 1013,504.5 1019,510.5 1025,510.5 1025,510.5 1373,510.5 1373,510.5 1379,510.5 1385,504.5 1385,498.5 1385,498.5 1385,385.5 1385,385.5 1385,379.5 1379,373.5 1373,373.5" />
+<g transform="translate(1038 395) scale(1.1250)" fill="none" stroke="#fafafa" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.2 2.2 M16.9 16.9l2.2 2.2 M4.9 19.1l2.2-2.2 M16.9 7.1l2.2-2.2 M5 12a7 7 0 1 0 14 0 7 7 0 1 0-14 0 M10 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0"/></g><text x="1080" y="418" font-size="23" font-weight="700" text-anchor="start" letter-spacing="0" fill="#ffffff">Relay and consumer</text><text x="1039" y="452" font-size="18" font-weight="400" text-anchor="start" letter-spacing="0" fill="#c6c9cf">Publish local changes</text><text x="1039" y="479" font-size="18" font-weight="400" text-anchor="start" letter-spacing="0" fill="#c6c9cf">Read connected achievements</text></g><g id="node-connection" class="service" tabindex="0" role="group" aria-label="Kafka. Career and learning events. Credentials and earned badges"><title>Kafka. Career and learning events. Credentials and earned badges</title><path fill="#121416" stroke="#40454b" stroke-width="1.55" d="M1373,610.5C1373,610.5 1025,610.5 1025,610.5 1019,610.5 1013,616.5 1013,622.5 1013,622.5 1013,735.5 1013,735.5 1013,741.5 1019,747.5 1025,747.5 1025,747.5 1373,747.5 1373,747.5 1379,747.5 1385,741.5 1385,735.5 1385,735.5 1385,622.5 1385,622.5 1385,616.5 1379,610.5 1373,610.5" />
+<g transform="translate(1038 632) scale(1.1250)" fill="none" stroke="#fafafa" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M2 4h9v6H2zM13 14h9v6h-9z M15 7h6l-3-3 M21 7l-3 3 M9 17H3l3 3 M3 17l3-3"/></g><text x="1080" y="655" font-size="23" font-weight="700" text-anchor="start" letter-spacing="0" fill="#ffffff">Kafka</text><text x="1039" y="689" font-size="18" font-weight="400" text-anchor="start" letter-spacing="0" fill="#c6c9cf">Career and learning events</text><text x="1039" y="716" font-size="18" font-weight="400" text-anchor="start" letter-spacing="0" fill="#c6c9cf">Credentials and earned badges</text></g><path d="M55 789h1330" stroke="#41454a"/><g transform="translate(55 814) scale(1.2500)" fill="none" stroke="#e4e7ec" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="M12 2 21 6v12l-9 4-9-4V6z M3 6l9 5 9-5 M12 11v11 M7 4l10 5"/></g><text x="101" y="838" font-size="22" font-weight="700" text-anchor="start" letter-spacing="0" fill="#fafafa">Kubernetes</text><text x="55" y="874" font-size="18" font-weight="400" text-anchor="start" letter-spacing="0" fill="#b6bac1">vitrin</text><text x="350" y="835" font-size="18" font-weight="700" text-anchor="start" letter-spacing="0" fill="#f1f3f6">Enabled in chart defaults   ·   5 of 5</text><text x="350" y="873" font-size="18" font-weight="400" text-anchor="start" letter-spacing="0" fill="#c6c9cf">web   /   api   /   relay   /   worker   /   consumer</text></g></svg></div>
+    <div id="compact" role="group" aria-label="Components" hidden></div>
+    <figcaption hidden>
+      <div>
+        <label class="eyebrow" for="service">Selected component</label>
+        <select id="service"></select>
+        <div id="detail" aria-live="polite" aria-atomic="true"><h3></h3><p></p><p></p></div>
+      </div>
+      <div id="neighbors"></div>
+    </figcaption>
+  </figure>
+  <div class="links">
+    <a href="../images/system-design.svg"><svg class="ui" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-scale"/></svg>Full SVG</a>
+    <a href="../images/system-design.png"><svg class="ui" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-image"/></svg>PNG</a>
+    <a href="system.json"><svg class="ui" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-code"/></svg>System data</a>
+    <a href="../guide/en/agents.md"><svg class="ui" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ai"/></svg>AI workflow</a>
+  </div>
+</section>
+<section id="sizing" aria-labelledby="size-title" hidden>
+  <div class="toolbar">
+    <div>
+      <span class="eyebrow" id="chart"></span>
+      <h2 id="size-title">Plan Kubernetes requests</h2>
+      <p>Change the replica counts to estimate CPU and memory. These changes stay on this page.</p>
+    </div>
+    <div class="options">
+      <button id="ceiling"><svg class="ui" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-scale"/></svg>Scaling ceiling</button>
+      <button id="reset"><svg class="ui" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-restore"/></svg>Restore defaults</button>
+    </div>
+  </div>
+  <dl aria-live="polite" aria-atomic="true">
+    <div><dt>Replicas</dt><dd id="replicas"></dd></div>
+    <div><dt>CPU cores</dt><dd id="cpu"></dd></div>
+    <div><dt>Memory in GiB</dt><dd id="memory"></dd></div>
+  </dl>
+  <p id="note"></p>
+  <table aria-label="Requests per replica">
+    <thead><tr><th>Workload and values key</th><th>Default</th><th>CPU each</th><th>Memory each</th><th>Autoscaling</th><th>Replicas to plan</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <div class="links">
+    <a id="values"><svg class="ui" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-text"/></svg>Chart values</a>
+    <a href="../guide/en/deployment.md"><svg class="ui" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cube"/></svg>Deploy and recover</a>
+  </div>
+</section>
+<noscript><style>#map{display:block}figure{display:block}</style><p>Open the <a href="render.md">component and route table</a> or the <a href="../guide/en/deployment.md">Kubernetes guide</a>. Activate JavaScript for the interactive map and replica planner.</p></noscript>
+</main>
+<script type="application/json" id="architecture">{"name":"Vitrin","subtitle":"From a private résumé to a controlled share link","chart":"vitrin","mark":"apps/web/public/reference/mark.svg","nodes":{"client":{"at":[0,0],"title":"Résumé workspace","lines":["Editor and private previews","Recipient link settings"],"icon":"users"},"api":{"at":[1,0],"title":"Vitrin API","lines":["Résumé versions and access","Facts and import requests"],"icon":"api"},"store":{"at":[2,0],"title":"PostgreSQL","lines":["Versions and facts","Share permissions and outbox"],"icon":"database"},"assistant":{"at":[0,1],"title":"Resana Copilot","lines":["Guided tasks and free text","Signed-in user context"],"icon":"bot"},"gateway":{"at":[1,1],"title":"Core tool gateway","lines":["MCP scopes and access rules","Delegated tool calls"],"icon":"gateway"},"model":{"at":[0,2],"title":"Core model router","lines":["Eligible models and budgets","Provider access when enabled"],"icon":"model"},"review":{"at":[1,2],"title":"Human review","lines":["Inspect suggested changes","Confirm facts before sharing"],"icon":"shield"},"work":{"at":[2,1],"title":"Relay and consumer","lines":["Publish local changes","Read connected achievements"],"icon":"worker"},"connection":{"at":[2,2],"title":"Kafka","lines":["Career and learning events","Credentials and earned badges"],"icon":"event"}},"edges":[{"from":"client","to":"api","label":"HTTPS","optional":false,"return":false},{"from":"api","to":"store","label":"SQL","optional":false,"return":false},{"from":"assistant","to":"gateway","label":"Tools","optional":false,"return":false},{"from":"gateway","to":"api","label":"Scoped request","optional":false,"return":false},{"from":"assistant","to":"model","label":"When needed","optional":true,"return":false},{"from":"gateway","to":"review","label":"If required","optional":true,"return":true},{"from":"store","to":"work","label":"Read outbox","optional":false,"return":false},{"from":"work","to":"connection","label":"Exchange events","optional":false,"return":true}],"workloads":{"web":{"key":"components.web","enabled":true,"replicas":3,"cpu":"100m","memory":"192Mi","scaling":true,"controller":"HPA","minimum":3,"maximum":10},"api":{"key":"components.api","enabled":true,"replicas":3,"cpu":"250m","memory":"256Mi","scaling":true,"controller":"HPA","minimum":3,"maximum":20},"relay":{"key":"components.relay","enabled":true,"replicas":1,"cpu":"50m","memory":"128Mi","scaling":false,"controller":null,"minimum":null,"maximum":null},"worker":{"key":"components.worker","enabled":true,"replicas":2,"cpu":"100m","memory":"192Mi","scaling":false,"controller":null,"minimum":null,"maximum":null},"consumer":{"key":"components.consumer","enabled":true,"replicas":1,"cpu":"50m","memory":"128Mi","scaling":false,"controller":null,"minimum":null,"maximum":null}}}</script>
+<script>
+"use strict";
+const find = selector => document.querySelector(selector);
+const data = JSON.parse(find('#architecture').textContent);
+const guidance = {
+  client:"Check the signed-in person and the active workspace before opening a record.",
+  api:"Review the endpoint, caller and permissions in the interface guide. Read the saved result before retrying a write.",
+  store:"Confirm the record through the owning API. A completed request can still have pending background work.",
+  assistant:"Ask about one specific record. Read its source and review the proposed action before agreeing to a change.",
+  gateway:"A tool needs the current person's permission and the correct product context. Check both when a tool is unavailable.",
+  model:"Only eligible models can handle a request. Keep provider keys on the server. A generated draft is still a draft.",
+  review:"Check the person, destination and proposed change. A request awaiting review has no final decision.",
+  work:"Compare the saved record with the processing result. Check the event or task ID before replaying the operation.",
+  connection:"Confirm the outcome at the destination. A request leaving a product alone cannot prove completion."
+};
+const select = find('#service');
+const local = key => Object.hasOwn(data.nodes,key);
+const services = Object.keys(data.nodes);
+const diagram = find('#map>svg');
+diagram.setAttribute("role","group");
+const connect = (tag, text, target) => {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  target.append(el);
+  return el;
+};
+function activate(key, focus = false) {
+  if (!local(key)) key = "client";
+  const node = data.nodes[key];
+  select.value = key;
+  find('#detail h3').textContent = node.title;
+  const [facts, tip] = document.querySelectorAll('#detail p');
+  facts.textContent = node.lines.join(" · ");
+  tip.textContent = guidance[key];
+  for (const start of document.querySelectorAll('[data-start]')) {
+    start.setAttribute('aria-pressed',String(start.dataset.start === key));
+  }
+  const list = find('#neighbors');
+  list.replaceChildren();
+  const near = new Set();
+  for (const edge of data.edges) {
+    const line = document.getElementById('route-' + edge.from + '-' + edge.to);
+    const along = key === edge.from;
+    const chosen = along || key === edge.to;
+    line.classList.toggle('quiet',!chosen);
+    line.classList.toggle('lit',chosen);
+    if (!chosen) continue;
+    const other = along ? edge.to : edge.from;
+    near.add(other);
+    const link = connect('a','',list);
+    link.className = 'step';
+    link.href = '#component-' + other;
+    const span = connect('span','',link);
+    const direction = edge.return ? 'Both ways' : along ? 'To' : 'From';
+    connect('strong',direction + ' · ' + data.nodes[other].title,span);
+    connect('small',edge.label + (edge.optional ? ' · Conditional' : ''),span);
+    const arrow=document.createElementNS("http://www.w3.org/2000/svg","svg");
+    arrow.setAttribute("class","ui");
+    arrow.setAttribute("viewBox","0 0 24 24");
+    arrow.setAttribute("aria-hidden","true");
+    const use=document.createElementNS(arrow.namespaceURI,"use");
+    use.setAttribute("href","#i-arrow");
+    arrow.appendChild(use);link.appendChild(arrow);
+  }
+  for (const k of services) {
+    const shape = document.getElementById('node-' + k);
+    shape.setAttribute("aria-pressed",String(k===key));
+    shape.toggleAttribute("data-near",near.has(k));
+    const mini = document.getElementById('compact-' + k);
+    mini.setAttribute("aria-pressed",String(k===key));
+    mini.toggleAttribute("data-near",near.has(k));
+  }
+  if (focus) select.focus({preventScroll:true});
+}
+function visit(key) {
+  if (location.hash === '#component-' + key) activate(key);
+  else location.hash = 'component-' + key;
+}
+function restore() {
+  const k = location.hash.slice(11);
+  if (!location.hash || location.hash.startsWith("#component-")) {
+    activate(k,find('#neighbors').contains(document.activeElement));
+  }
+}
+for (const key of services) {
+  const node = data.nodes[key];
+  const shape = document.getElementById('node-'+key);
+  shape.setAttribute('role','button');
+  shape.addEventListener('click',()=>visit(key));
+  shape.addEventListener('keydown',event=>{
+    if (event.key === 'Enter' || event.key === ' ') {event.preventDefault();visit(key)}
+  });
+  const mini = document.createElement('button');
+  mini.id='compact-'+key;
+  mini.style.gridColumn=String(node.at[0]+1);
+  mini.style.gridRow=String(node.at[1]+1);
+  const symbol=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  symbol.setAttribute('viewBox','0 0 24 24');
+  symbol.setAttribute('aria-hidden','true');
+  const icon=shape.querySelector(':scope > g').cloneNode(true);
+  icon.removeAttribute('transform');
+  symbol.appendChild(icon);
+  mini.appendChild(symbol);
+  connect('span',node.title,mini);
+  mini.addEventListener('click',()=>visit(key));
+  find('#compact').appendChild(mini);
+  select.add(new Option(node.title,key));
+}
+select.addEventListener('change',()=>visit(select.value));
+for (const button of document.querySelectorAll('[data-start]')) {
+  button.addEventListener('click',()=>visit(button.dataset.start));
+}
+window.addEventListener('hashchange',restore);
+document.title = data.name + ' · Architecture explorer';
+find('#heading').textContent = data.name + ' architecture';
+activate("client");
+find('figcaption').hidden = false;
+find('#compact').hidden = false;
+find('.tools').hidden = false;
+restore();
+find('#values').href = '../../deploy/helm/' + data.chart + '/values.yaml';
+find('#chart').textContent = 'Helm chart / ' + data.chart;
+const plan = [];
+const display = new Intl.NumberFormat("en-US",{maximumFractionDigits:6});
+const table = find('tbody');
+for (const [name,config] of Object.entries(data.workloads)) {
+  const row = table.insertRow();
+  const title = connect('th',name,row);
+  title.scope='row';
+  if (config.key !== name) connect('code',config.key,title);
+  const initial = config.enabled ? config.replicas : 0;
+  const fields = {"Default":config.enabled ? (config.replicas ?? 'Unspecified') : 'Off',
+    "CPU each":config.cpu,"Memory each":config.memory,"Autoscaling":config.scaling ? config.controller+" "+config.minimum+"–"+config.maximum:"Off"};
+  for (const [key,value] of Object.entries(fields)) {
+    const cell=row.insertCell();
+    cell.dataset.label=key;
+    cell.textContent=value ?? 'Unspecified';
+  }
+  const last = row.insertCell();
+  last.dataset.label = 'Replicas';
+  const input = document.createElement('input');
+  input.type = 'number';input.min = '0';input.step = '1';input.max = '9999';
+  input.inputMode = 'numeric';input.required=true;
+  input.setAttribute('aria-label',name+' replicas');
+  input.setAttribute('aria-describedby','note');
+  input.defaultValue=initial ?? '';
+  last.append(input);
+  const cpu=/^([0-9]+(?:\.[0-9]+)?)(m?)$/.exec(config.cpu);
+  const mem=/^([0-9]+(?:\.[0-9]+)?)(Mi|Gi)$/.exec(config.memory);
+  const milli=cpu ? Number(cpu[1])*(cpu[2]==='m'?1:1000) : NaN;
+  const mib=mem ? Number(mem[1])*(mem[2]==='Mi'?1:1024) : NaN;
+  const ceiling=config.enabled && config.scaling ? config.maximum : initial;
+  plan.push({input,milli,mib,ceiling});
+  input.addEventListener('input',calculate);
+}
+function calculate() {
+  let total=0, cpu=0, memory=0, invalid=false, missing=false;
+  for (const {input,milli,mib} of plan) {
+    const n=input.valueAsNumber;
+    const ok=input.validity.valid && Number.isSafeInteger(n);
+    input.setAttribute("aria-invalid",String(!ok));
+    if (!ok) {invalid=true;continue}
+    if (!n) continue;
+    if (![milli,mib].every(Number.isFinite)) missing=true;
+    total+=n;cpu+=milli*n;memory+=mib*n;
+  }
+  const fmt=n=>invalid || missing ? '—' : display.format(n);
+  find('#replicas').textContent=fmt(total);
+  find('#cpu').textContent=fmt(cpu/1000);
+  find('#memory').textContent=fmt(memory/1024);
+  find('#note').textContent=invalid
+    ? 'Enter a whole replica count from 0 to 9,999 for every row. Use 0 to leave out a workload.'
+    : missing ? 'An included workload has missing or unsupported resource requests. Check the chart before sizing.'
+    : 'A zero omits a workload. Scaling ceiling uses the chart maximum for each enabled autoscaler and the original counts elsewhere. Allow extra capacity for databases, rolling updates and cluster services.';
+}
+find('#ceiling').hidden=!plan.some(({input,ceiling})=>ceiling>Number(input.defaultValue));
+find('#ceiling').addEventListener('click',()=>{
+  for (const {input,ceiling} of plan) input.value=ceiling ?? '';
+  calculate();
+});
+find('#reset').addEventListener('click',()=>{
+  for (const {input} of plan) input.value=input.defaultValue;
+  calculate();
+});
+calculate();
+find('#sizing').hidden=false;
+if (location.hash==="#sizing") find('#sizing').scrollIntoView();
+</script>
+</body>
+</html>
