@@ -1,0 +1,587 @@
+openapi: 3.1.0
+info:
+  title: Vitrin (ویترین) API
+  description: Core REST service contract for Vitrin professional showcase, résumé editor, and Fact Ledger.
+  version: 1.0.0
+servers:
+  - url: https://vitrin.resana.ai
+    description: Production API Gateway
+  - url: http://localhost:8000
+    description: Local Development Environment
+
+security:
+  - BearerAuth: []
+
+paths:
+  /v1/resumes:
+    get:
+      summary: List user resumes
+      operationId: listResumes
+      responses:
+        '200':
+          description: List of resumes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ResumeSummary'
+    post:
+      summary: Create new resume
+      operationId: createResume
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateResumeRequest'
+      responses:
+        '201':
+          description: Resume created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResumeSummary'
+
+  /v1/resumes/{id}:
+    get:
+      summary: Get resume details
+      operationId: getResume
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Resume record with current version
+          headers:
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResumeDetail'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    patch:
+      summary: Autosave patch resume content (JSON Patch)
+      operationId: patchResume
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: If-Match
+          in: header
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json-patch+json:
+            schema:
+              type: array
+              items:
+                type: object
+      responses:
+        '200':
+          description: Updated resume version
+          headers:
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResumeDetail'
+        '412':
+          $ref: '#/components/responses/PreconditionFailed'
+
+    delete:
+      summary: Soft-delete resume
+      operationId: deleteResume
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Deleted
+
+  /v1/facts:
+    get:
+      summary: Query user Fact Ledger
+      operationId: listFacts
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [confirmed, pending, rejected]
+        - name: type
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of facts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Fact'
+    post:
+      summary: Add fact to ledger
+      operationId: createFact
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateFactRequest'
+      responses:
+        '201':
+          description: Fact created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fact'
+
+  /v1/facts/{id}/confirm:
+    post:
+      summary: Confirm a pending fact
+      operationId: confirmFact
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Fact confirmed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Fact'
+
+  /v1/imports:
+    post:
+      summary: Initiate asynchronous import
+      operationId: createImportTask
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [kind]
+              properties:
+                kind:
+                  type: string
+                  enum: [cv_file, text, linkedin_export, github]
+                file:
+                  type: string
+                  format: binary
+                text:
+                  type: string
+      responses:
+        '202':
+          description: Import task queued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskReference'
+
+  /v1/ai/analyze:
+    post:
+      summary: Trigger resume analysis and scoring
+      operationId: analyzeResume
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [version_id]
+              properties:
+                version_id:
+                  type: string
+                  format: uuid
+      responses:
+        '202':
+          description: Analysis task queued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskReference'
+
+  /v1/ai/rewrite:
+    post:
+      summary: Request Fact-Locked bullet rewrite
+      operationId: rewriteBullet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [version_id, path]
+              properties:
+                version_id:
+                  type: string
+                  format: uuid
+                path:
+                  type: string
+      responses:
+        '202':
+          description: Rewrite task queued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskReference'
+
+  /v1/ai/tailor:
+    post:
+      summary: Tailor resume against job posting
+      operationId: tailorResume
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [master_id, job_text]
+              properties:
+                master_id:
+                  type: string
+                  format: uuid
+                job_text:
+                  type: string
+                mode:
+                  type: string
+                  enum: [conservative, balanced]
+                  default: balanced
+      responses:
+        '202':
+          description: Tailoring task queued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskReference'
+
+  /v1/exports:
+    post:
+      summary: Request PDF/DOCX render export
+      operationId: exportResume
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [version_id, format, language, template_id]
+              properties:
+                version_id:
+                  type: string
+                  format: uuid
+                format:
+                  type: string
+                  enum: [pdf, docx, txt]
+                language:
+                  type: string
+                  enum: [fa, en]
+                template_id:
+                  type: string
+                paper_size:
+                  type: string
+                  enum: [A4, Letter]
+                  default: A4
+      responses:
+        '202':
+          description: Export render task queued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskReference'
+
+  /v1/pages:
+    get:
+      summary: Get user public page configuration
+      operationId: getPageConfig
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageConfig'
+    put:
+      summary: Update page configuration
+      operationId: updatePageConfig
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PageConfig'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageConfig'
+
+  /v1/pages/publish:
+    post:
+      summary: Publish or unlist professional page
+      operationId: publishPage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [published, unlisted, unpublished]
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageConfig'
+
+  /v1/public/pages/{username}:
+    get:
+      summary: Public profile SSR payload
+      operationId: getPublicProfile
+      security: []
+      parameters:
+        - name: username
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Public page rendered data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicProfilePayload'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '410':
+          description: Page unpublished or suspended
+
+  /v1/public/pages/{username}/contact:
+    post:
+      summary: Submit visitor contact message
+      operationId: sendContactMessage
+      security: []
+      parameters:
+        - name: username
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [sender_name, sender_contact, body, pow_solution]
+              properties:
+                sender_name: { type: string }
+                sender_contact: { type: string }
+                body: { type: string }
+                pow_solution:
+                  type: object
+                  required: [nonce, challenge]
+                  properties:
+                    nonce: { type: string }
+                    challenge: { type: string }
+      responses:
+        '201':
+          description: Message accepted
+
+  /v1/tasks/{id}:
+    get:
+      summary: Get task status (supports SSE with Accept text/event-stream)
+      operationId: getTaskStatus
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Current task state or event stream
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskDetail'
+            text/event-stream:
+              schema:
+                type: string
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      schema:
+        type: string
+
+  responses:
+    NotFound:
+      description: Entity not found
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    PreconditionFailed:
+      description: ETag concurrency mismatch
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+
+  schemas:
+    ProblemDetails:
+      type: object
+      required: [type, title, status]
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }
+        code: { type: string }
+        trace_id: { type: string }
+
+    ResumeSummary:
+      type: object
+      required: [id, title, kind, languages, template_id, version]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        kind: { type: string, enum: [master, variant] }
+        languages: { type: array, items: { type: string } }
+        template_id: { type: string }
+        version: { type: integer }
+        updated_at: { type: string, format: date-time }
+
+    ResumeDetail:
+      type: object
+      required: [id, title, kind, current_version]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        kind: { type: string, enum: [master, variant] }
+        current_version:
+          type: object
+          required: [id, version_no, content]
+          properties:
+            id: { type: string, format: uuid }
+            version_no: { type: integer }
+            content: { type: object }
+
+    CreateResumeRequest:
+      type: object
+      required: [title]
+      properties:
+        title: { type: string }
+        template_id: { type: string, default: ats_classic_v1 }
+        languages: { type: array, items: { type: string }, default: [fa, en] }
+
+    Fact:
+      type: object
+      required: [id, type, payload, provenance, status]
+      properties:
+        id: { type: string, format: uuid }
+        type: { type: string }
+        payload: { type: object }
+        provenance: { type: string }
+        status: { type: string, enum: [confirmed, pending, rejected] }
+        evidence_ref: { type: string, nullable: true }
+
+    CreateFactRequest:
+      type: object
+      required: [type, payload]
+      properties:
+        type: { type: string }
+        payload: { type: object }
+        evidence_ref: { type: string }
+
+    TaskReference:
+      type: object
+      required: [task_id, status]
+      properties:
+        task_id: { type: string, format: uuid }
+        status: { type: string }
+        stream_url: { type: string }
+
+    TaskDetail:
+      type: object
+      required: [id, kind, status, progress]
+      properties:
+        id: { type: string, format: uuid }
+        kind: { type: string }
+        status: { type: string, enum: [queued, running, succeeded, failed, cancelled] }
+        progress: { type: integer }
+        result_ref: { type: string, nullable: true }
+        error_code: { type: string, nullable: true }
+
+    PageConfig:
+      type: object
+      required: [username, status, theme, sections]
+      properties:
+        username: { type: string }
+        status: { type: string, enum: [draft, published, unlisted, unpublished, suspended] }
+        theme: { type: string, enum: [day, night, dark-blue] }
+        sections: { type: object }
+        indexable: { type: boolean }
+        contact_enabled: { type: boolean }
+
+    PublicProfilePayload:
+      type: object
+      required: [username, full_name, headline, sections]
+      properties:
+        username: { type: string }
+        full_name: { type: object }
+        headline: { type: object }
+        summary: { type: object }
+        sections: { type: object }
+        theme: { type: string }
