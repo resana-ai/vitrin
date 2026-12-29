@@ -1,0 +1,9 @@
+{
+  "chart": "vitrin",
+  "images": [
+    "api",
+    "web"
+  ],
+  "openapi": "apps/api/openapi.json",
+  "use_repository_name": false
+}
