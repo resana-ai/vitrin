@@ -1,0 +1,666 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vitrin.resana.ai/schemas/resume.v1.json",
+  "title": "VitrinResumeV1",
+  "description": "Standardized bilingual schema for Vitrin master and tailored resumes",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "basics",
+    "experience",
+    "education",
+    "skills"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "resume.v1"
+    },
+    "basics": {
+      "type": "object",
+      "required": [
+        "full_name",
+        "headline",
+        "contacts"
+      ],
+      "properties": {
+        "full_name": {
+          "$ref": "#/$defs/LocalizedText"
+        },
+        "headline": {
+          "$ref": "#/$defs/LocalizedText"
+        },
+        "summary": {
+          "$ref": "#/$defs/LocalizedText"
+        },
+        "avatar_url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "contacts": {
+          "type": "object",
+          "required": [
+            "email"
+          ],
+          "properties": {
+            "email": {
+              "type": "string",
+              "format": "email"
+            },
+            "phone": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "location": {
+              "type": "object",
+              "properties": {
+                "city": {
+                  "$ref": "#/$defs/LocalizedText"
+                },
+                "country": {
+                  "$ref": "#/$defs/LocalizedText"
+                }
+              }
+            },
+            "links": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "label",
+                  "url"
+                ],
+                "properties": {
+                  "label": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "demographics": {
+          "type": "object",
+          "description": "Optional domestic fields; excluded by default from English exports",
+          "properties": {
+            "military_status": {
+              "$ref": "#/$defs/LocalizedText"
+            },
+            "marital_status": {
+              "$ref": "#/$defs/LocalizedText"
+            },
+            "birth_date": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date"
+            }
+          }
+        },
+        "photo": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid"
+        }
+      }
+    },
+    "experience": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "company",
+          "position",
+          "start_date",
+          "highlights"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "company": {
+            "$ref": "#/$defs/LocalizedText"
+          },
+          "position": {
+            "$ref": "#/$defs/LocalizedText"
+          },
+          "location": {
+            "$ref": "#/$defs/LocalizedText"
+          },
+          "start_date": {
+            "type": "string"
+          },
+          "end_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "current": {
+            "type": "boolean"
+          },
+          "highlights": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "text",
+                "fact_refs"
+              ],
+              "properties": {
+                "text": {
+                  "$ref": "#/$defs/LocalizedText"
+                },
+                "fact_refs": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "hidden": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "hidden": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "education": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "institution",
+          "degree",
+          "field_of_study"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "institution": {
+            "$ref": "#/$defs/LocalizedText"
+          },
+          "degree": {
+            "$ref": "#/$defs/LocalizedText"
+          },
+          "field_of_study": {
+            "$ref": "#/$defs/LocalizedText"
+          },
+          "start_date": {
+            "type": "string"
+          },
+          "end_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "grade": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hidden": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "skills": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "category"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "$ref": "#/$defs/LocalizedText"
+          },
+          "category": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "beginner",
+              "intermediate",
+              "advanced",
+              "expert"
+            ]
+          },
+          "standard_skill_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "hidden": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "projects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "description"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "$ref": "#/$defs/LocalizedText"
+          },
+          "description": {
+            "$ref": "#/$defs/LocalizedText"
+          },
+          "repo_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          },
+          "live_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          },
+          "technologies": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "highlights": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "$ref": "#/$defs/LocalizedText"
+                },
+                "fact_refs": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "hidden": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "hidden": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "certificates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "issuer"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "$ref": "#/$defs/LocalizedText"
+          },
+          "issuer": {
+            "$ref": "#/$defs/LocalizedText"
+          },
+          "issue_date": {
+            "type": "string"
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          },
+          "hidden": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "languages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "language",
+          "proficiency"
+        ],
+        "properties": {
+          "language": {
+            "$ref": "#/$defs/LocalizedText"
+          },
+          "proficiency": {
+            "type": "string",
+            "enum": [
+              "native",
+              "fluent",
+              "professional",
+              "conversational",
+              "basic"
+            ]
+          }
+        }
+      }
+    },
+    "courses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "$ref": "#/$defs/LocalizedText"
+          },
+          "institution": {
+            "$ref": "#/$defs/LocalizedText"
+          },
+          "date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "awards": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "$ref": "#/$defs/LocalizedText"
+          },
+          "issuer": {
+            "$ref": "#/$defs/LocalizedText"
+          },
+          "date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "$ref": "#/$defs/LocalizedText"
+          }
+        }
+      }
+    },
+    "publications": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "$ref": "#/$defs/LocalizedText"
+          },
+          "publisher": {
+            "$ref": "#/$defs/LocalizedText"
+          },
+          "date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "$ref": "#/$defs/LocalizedText"
+          }
+        }
+      }
+    },
+    "volunteering": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "$ref": "#/$defs/LocalizedText"
+          },
+          "organization": {
+            "$ref": "#/$defs/LocalizedText"
+          },
+          "start_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "end_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "highlights": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "text",
+                "fact_refs"
+              ],
+              "properties": {
+                "text": {
+                  "$ref": "#/$defs/LocalizedText"
+                },
+                "fact_refs": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "hidden": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "$ref": "#/$defs/LocalizedText"
+          },
+          "position": {
+            "$ref": "#/$defs/LocalizedText"
+          },
+          "company": {
+            "$ref": "#/$defs/LocalizedText"
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "$ref": "#/$defs/LocalizedText"
+          }
+        }
+      }
+    },
+    "custom": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "$ref": "#/$defs/LocalizedText"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "$ref": "#/$defs/LocalizedText"
+                },
+                "subtitle": {
+                  "$ref": "#/$defs/LocalizedText"
+                },
+                "start_date": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "end_date": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "url": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "description": {
+                  "$ref": "#/$defs/LocalizedText"
+                },
+                "highlights": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "text",
+                      "fact_refs"
+                    ],
+                    "properties": {
+                      "text": {
+                        "$ref": "#/$defs/LocalizedText"
+                      },
+                      "fact_refs": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "format": "uuid"
+                        }
+                      },
+                      "hidden": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "design": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Vitrin's own print settings; others ignore them"
+    }
+  },
+  "$defs": {
+    "LocalizedText": {
+      "type": "object",
+      "required": [
+        "fa",
+        "en"
+      ],
+      "properties": {
+        "fa": {
+          "type": "string"
+        },
+        "en": {
+          "type": "string"
+        },
+        "translation_status": {
+          "type": "string",
+          "enum": [
+            "synced",
+            "needs_review",
+            "manual_override"
+          ]
+        }
+      }
+    }
+  }
+}
