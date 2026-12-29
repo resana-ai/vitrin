@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "vitrin-mcp-tools",
+  "version": "1.0.0",
+  "description": "Model Context Protocol tools exposed by vitrin-api on /mcp (Streamable HTTP)",
+  "tools": [
+    {
+      "name": "get_master_resume",
+      "description": "Retrieve the current active version of the user's master resume in resume.v1 format.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "resume_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Optional specific resume ID. If omitted, returns primary master resume."
+          }
+        }
+      }
+    },
+    {
+      "name": "query_fact_ledger",
+      "description": "Query the user's confirmed or pending Fact Ledger items by domain type or search query.",
+      "parameters": {
+        "type": "object",
+        "required": ["type"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["employment", "education", "project", "skill", "metric", "certificate", "language", "award"]
+          },
+          "status": {
+            "type": "string",
+            "enum": ["confirmed", "pending"],
+            "default": "confirmed"
+          }
+        }
+      }
+    },
+    {
+      "name": "tailor_resume_for_job",
+      "description": "Initiate background tailoring of the user's master resume for a specific job posting text.",
+      "parameters": {
+        "type": "object",
+        "required": ["job_text"],
+        "properties": {
+          "job_text": {
+            "type": "string",
+            "description": "Plain text of the target job posting"
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["conservative", "balanced"],
+            "default": "balanced"
+          }
+        }
+      }
+    },
+    {
+      "name": "create_share_link",
+      "description": "Generate an expiring, revocable share link for a resume or variant.",
+      "parameters": {
+        "type": "object",
+        "required": ["resume_id", "name"],
+        "properties": {
+          "resume_id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string", "description": "Label for this link" },
+          "expiry_days": { "type": "integer", "default": 30 },
+          "allow_download": { "type": "boolean", "default": true }
+        }
+      }
+    },
+    {
+      "name": "import_resume_file",
+      "description": "Import and parse an uploaded resume document into structured resume data and draft facts.",
+      "parameters": {
+        "type": "object",
+        "required": ["filename"],
+        "properties": {
+          "filename": { "type": "string", "description": "Filename of uploaded resume" },
+          "content_base64": { "type": "string", "description": "Base64-encoded document content" },
+          "mime_type": { "type": "string", "default": "application/pdf" }
+        }
+      }
+    },
+    {
+      "name": "score_resume_readability",
+      "description": "Score resume against ATS formatting, date consistency, and contact completeness rules.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "resume_id": { "type": "string", "format": "uuid", "description": "Optional specific resume ID" },
+          "resume_json": { "type": "object", "description": "Optional in-memory resume payload" }
+        }
+      }
+    },
+    {
+      "name": "export_resume_pdf",
+      "description": "Generate rendered PDF export or signed download URL for a resume variant.",
+      "parameters": {
+        "type": "object",
+        "required": ["resume_id"],
+        "properties": {
+          "resume_id": { "type": "string", "format": "uuid", "description": "Resume ID to render" },
+          "theme": { "type": "string", "default": "modern" },
+          "locale": { "type": "string", "default": "fa" }
+        }
+      }
+    }
+  ]
+}
