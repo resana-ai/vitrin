@@ -73,6 +73,14 @@ The first-party assistant has separate permissions for reading and writing facts
 
 ![Compare each suggested rewrite with its source. Accept or reject edits one at a time.](docs/images/detail.png)
 
+### Keep the evidence behind each edit
+
+Confirm a role, a project or a skill once and reuse it across résumés. Before restoring a version, open its preview and check what changed. You can revisit the earlier wording without losing sight of the source.
+
+**[Review work history and project details before using them in a résumé.](docs/guide/en/features.md)**
+
+![Review work history and project details before using them in a résumé.](docs/images/page.png)
+
 ## AI agents and human review
 
 <p>
@@ -113,6 +121,10 @@ sequenceDiagram
 
 > [!CAUTION]
 > A recipient can keep a downloaded copy after a link expires. Preview the recipient view and check download and contact permissions separately.
+
+**[Compare two revisions and preview the earlier résumé before restoring it.](docs/guide/en/features.md)**
+
+![Compare two revisions and preview the earlier résumé before restoring it.](docs/images/context.png)
 
 ## System design
 
@@ -259,6 +271,8 @@ The sample chart renders **32 Kubernetes objects** without test hooks. Open the 
 <a href="docs/releases.md"><img src="docs/guide/badges/ghcr.svg" alt="GHCR" height="28"></a>
 <a href=".github/workflows/release.yml"><img src="docs/guide/badges/signatures.svg" alt="Signatures" height="28"></a>
 </p>
+
+[Download the release package](https://github.com/resana-ai/vitrin/releases) · [Browse GitHub Packages](https://github.com/orgs/resana-ai/packages)
 
 Before rolling out Vitrin, match the signed container images to the Helm chart and Git commit. The [release guide](docs/releases.md) lists the image paths, checksums and verification commands.
 

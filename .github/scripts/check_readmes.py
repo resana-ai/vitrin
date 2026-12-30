@@ -105,10 +105,24 @@ def check_front_page(root: Path) -> list[str]:
     badges = re.findall(r'<a href="[^"]+"><img src="docs/guide/badges/([\w-]+)\.svg"', page)
     if len(set(badges)) != 20 or len(badges) != 20:
         issues.append("Check the 20 distinct linked inventory and technology badges")
-    frames = ("resana-dark", "workspace", "workflow", "detail", "assistant-guide", "manual-dark")
+    frames = (
+        "resana-dark",
+        "workspace",
+        "workflow",
+        "detail",
+        "page",
+        "assistant-guide",
+        "context",
+        "manual-dark",
+    )
     positions = [page.find(f"docs/images/{key}.png") for key in frames]
     if -1 in positions or any(b - a < 125 for a, b in itertools.pairwise(positions)):
-        issues.append("Include six English screenshots alongside their explanations")
+        issues.append("Include eight English screenshots alongside their explanations")
+    screens = [root / "docs/images" / f"{key}.png" for key in frames]
+    present = (path for path in screens if path.is_file())
+    digests = {hashlib.sha256(path.read_bytes()).digest() for path in present}
+    if len(digests) != len(frames):
+        issues.append("Each screenshot must show a distinct product view")
     for target in re.findall(r"\]\(([^)\s]+)\)|\bhref=[\"']([^\"']+)[\"']", page):
         link = urlparse(html.unescape(target[0] or target[1]))
         if not link.path or link.scheme or link.netloc:
