@@ -360,3 +360,77 @@ it("says when the pages cannot be drawn, and draws them again on request", async
   await press(t("again"));
   expect(vi.mocked(fetch).mock.calls.length).toBe(before + 1);
 });
+
+it("saves a changed headline, location and the retained portfolio link in one pause", async () => {
+  await show();
+  const basics = within(section("basics"));
+  const field = (key: string) => basics.getByLabelText(t("fields." + key));
+  type(field("headline"), "تحلیلگر ارشد");
+  type(field("email"), "research@example.test");
+  type(field("phone"), "+1 202 555 0100");
+  type(field("city"), "شیراز");
+  type(field("summary"), "برای تیم فروش گزارش طراحی می‌کنم.");
+  type(field("link"), "https://old.example.test");
+  await press(t("addLink"), section("basics"));
+  const label = (n: number) => t("linkN", { n });
+  type(basics.getByLabelText(label(2)), "https://portfolio.example.test");
+  await press(t("remove", { name: label(1) }), section("basics"));
+  expect(field("link")).toHaveValue("https://portfolio.example.test");
+  expect(basics.queryByLabelText(label(2))).toBeNull();
+  expect(api.saveResume).not.toHaveBeenCalled();
+  await pass();
+  expect(api.saveResume).toHaveBeenCalledOnce();
+  for (const value of ["تحلیلگر ارشد", "research@example.test", "+1 202 555 0100", "شیراز", "تیم فروش", "portfolio.example.test"]) {
+    expect(steps()).toContain(value);
+  }
+  expect(steps()).not.toContain("old.example.test");
+  type(field("link"), "");
+  await pass();
+  expect(field("link")).toHaveValue("");
+  expect(basics.queryByRole("button", { name: t("addLink") })).toBeNull();
+  expect(steps()).not.toContain("portfolio.example.test");
+});
+
+it("keeps a hidden result attached to its text when moving it and removing a different line", async () => {
+  await show();
+  const jobs = section("experience");
+  const row = document.getElementById("experience-0")!;
+  const label = (n: number) => t("line", { n });
+  const action = (key: string, n: number) => press(t(key, { name: label(n) }), row);
+  const text = "زمان آماده‌سازی را به ۵ دقیقه رساندم.";
+  await press(t("addLine"), row);
+  type(within(row).getByLabelText(label(2)), text);
+  await action("takeOff", 2);
+  await action("up", 2);
+  expect(within(row).getByLabelText(label(1))).toHaveValue(text);
+  await action("putBack", 1);
+  await action("down", 1);
+  await action("remove", 1);
+  expect(within(row).getByLabelText(label(1))).toHaveValue(text);
+  expect(within(jobs).queryByDisplayValue(LINE)).toBeNull();
+  await pass();
+  expect(steps()).toContain(text);
+  expect(steps()).not.toContain('"hidden":true');
+  expect(api.rewriteLine).not.toHaveBeenCalled();
+});
+
+it("saves the project details and one updated skill without changing another language", async () => {
+  renderUI(<Editor id={ID} revision={4} content={{ skills: [{ name: { fa: "تحلیل", en: "Analysis" } }] }} />);
+  await pass(0);
+  const projects = section("projects");
+  await press(t("add.projects"), projects);
+  const edit = (field: string, value: string) => type(within(projects).getByLabelText(t("fields." + field)), value);
+  edit("name", "نقشه کتابخانه‌ها");
+  edit("description", "بررسی ساعت‌های شلوغ");
+  edit("url", "https://library.example.test");
+  edit("start_date", "2024-02");
+  type(within(section("skills")).getByDisplayValue("تحلیل"), "تحلیل داده");
+  await pass();
+  expect(steps()).toContain("کتابخانه");
+  expect(steps()).toContain("ساعت‌های شلوغ");
+  expect(steps()).toContain("library.example.test");
+  expect(steps()).toContain("2024-02");
+  expect(steps()).toContain("تحلیل داده");
+  await act(async () => void fireEvent.click(screen.getByRole("radio", { name: t("en") })));
+  expect(within(section("skills")).getByDisplayValue("Analysis")).toBeInTheDocument();
+});
