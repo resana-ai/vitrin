@@ -246,12 +246,16 @@ function prepare(scene: Scene) {
   return { sorted, scale, move };
 }
 
+function svgAttribute(value: string): string {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+}
+
 /** The scene at rest, as SVG markup for inside `<svg viewBox="0 0 480 372">`. */
 export function renderScene(scene: Scene): string {
   const { sorted, scale, move } = prepare(scene);
   const pieces = sorted.map(({ solid, part }, i) => {
-    const drawn = shape(solid, HOME).paths.map(([name, data]) => `<path class="${name}" d="${data}"/>`).join("");
-    return `<g class="iso-piece" data-i="${i}" data-part="${scene.parts[part]!.id}"${solid.key ? " data-key" : ""}${solid.on ? " data-on" : ""}>${drawn}</g>`;
+    const drawn = shape(solid, HOME).paths.map(([name, data]) => `<path class="${svgAttribute(name)}" d="${svgAttribute(data)}"/>`).join("");
+    return `<g class="iso-piece" data-i="${i}" data-part="${svgAttribute(scene.parts[part]!.id)}"${solid.key ? ' data-key=""' : ""}${solid.on ? ' data-on=""' : ""}>${drawn}</g>`;
   });
   // The floor is drawn first; what travels on it comes right after.
   return `<g class="iso-world" transform="translate(${fmt(move[0])} ${fmt(move[1])}) scale(${Math.round(scale * 1000) / 1000})">${pieces[0] ?? ""}<g class="iso-flows"></g>${pieces.slice(1).join("")}</g>`;
