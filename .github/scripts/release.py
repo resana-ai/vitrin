@@ -255,6 +255,14 @@ class Release:
                 digests=pins,
             )
 
+    def chart_labels(self) -> dict[str, str]:
+        return {
+            "org.opencontainers.image.source": self.source,
+            "org.opencontainers.image.revision": self.sha,
+            "org.opencontainers.image.version": self.version,
+            "org.opencontainers.image.url": f"{self.source}/releases/tag/{self.tag}",
+        }
+
     def stage(self, dest: Path, records: dict[str, dict[str, Any]]) -> None:
         import yaml
 
@@ -272,6 +280,12 @@ class Release:
             shutil.copytree(service, dest / "charts/resana-service", ignore=ignore)
         else:
             shutil.copytree(chart, dest, ignore=ignore)
+        meta = dest / "Chart.yaml"
+        chart_data = yaml.safe_load(meta.read_text())
+        labels = dict(chart_data.get("annotations") or {})
+        labels.update(self.chart_labels())
+        chart_data["annotations"] = labels
+        meta.write_text(yaml.safe_dump(chart_data, sort_keys=False, allow_unicode=True))
         config = dest / "values.yaml"
         values = yaml.safe_load(config.read_text())
         self.configure(values, records)
@@ -286,6 +300,15 @@ class Release:
     def verify_package(self, package: Path, records: dict[str, dict[str, Any]]) -> int:
         import yaml
 
+        with tarfile.open(package, "r:gz") as archive:
+            metadata = archive.extractfile(f"{self.chart}/Chart.yaml")
+            if metadata is None:
+                raise ValueError("Missing packaged chart metadata")
+            annotations = yaml.safe_load(metadata).get("annotations") or {}
+            require(
+                self.chart_labels().items() <= annotations.items(),
+                "Chart origin does not match the release",
+            )
         result = capture("helm", "template", self.chart, str(package), *self.helm_flags())
         expected = {row["repository"] + "@" + row["digest"] for row in records.values()}
         observed: set[str] = set()
