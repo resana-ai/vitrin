@@ -1,14 +1,24 @@
-<p align="center"><img src="apps/web/public/reference/mark.svg" alt="Vitrin" width="80" height="80"></p>
+<p align="center"><img src="apps/web/public/reference/mark.svg" alt="Vitrin" width="64" height="64"></p>
 
 <h1 align="center">Vitrin</h1>
 
-<p align="center"><strong>Tell a stronger career story without inventing a single fact.</strong></p>
+<p align="center"><strong>One work history. A résumé for each opportunity.</strong></p>
+
+Vitrin helps you tailor a résumé without losing the original. Start with your own experience, ask AI to refine a bullet and check every claim against the source. Preview the recipient’s copy and choose whether to share contact details or allow PDF downloads.
 
 <p align="center">
-<a href="docs/guide/en/features.md"><img src="docs/guide/badges/features.svg" alt="14 feature guides" height="28"></a>
-<a href="docs/guide/en/interfaces.md"><img src="docs/guide/badges/interfaces.svg" alt="128 API operations" height="28"></a>
-<a href="docs/guide/en/agents.md"><img src="docs/guide/badges/agents.svg" alt="2 guided workflows" height="28"></a>
-<a href="docs/guide/en/deployment.md"><img src="docs/guide/badges/kubernetes.svg" alt="5 Kubernetes workloads" height="28"></a>
+<a href="docs/guide/en/features.md"><img src="docs/guide/badges/features.svg" alt="14 Guides" height="28"></a>
+<a href="docs/guide/en/interfaces.md#http-operations"><img src="docs/guide/badges/interfaces.svg" alt="128 API" height="28"></a>
+<a href="docs/guide/en/agents.md#registered-workflows"><img src="docs/guide/badges/agents.svg" alt="2 Workflows" height="28"></a>
+<a href="docs/guide/en/interfaces.md#mcp-tools"><img src="docs/guide/badges/tools.svg" alt="76 MCP tools" height="28"></a>
+<a href="docs/guide/en/deployment.md#deploy-kubernetes"><img src="docs/guide/badges/kubernetes.svg" alt="5 Workloads" height="28"></a>
+</p>
+
+<p align="center">
+<a href="DEVELOPMENT.md"><img src="docs/guide/badges/python.svg" alt="Python" height="28"></a>
+<a href="docs/guide/en/interfaces.md"><img src="docs/guide/badges/fastapi.svg" alt="FastAPI" height="28"></a>
+<a href="docs/architecture/system.json"><img src="docs/guide/badges/postgres.svg" alt="PostgreSQL" height="28"></a>
+<a href="docs/guide/en/index.md"><img src="docs/guide/badges/web.svg" alt="Next.js" height="28"></a>
 </p>
 
 <p align="center">
@@ -24,15 +34,23 @@
 </a>
 </p>
 
-Build a Persian or English résumé, tailor it to an opening and publish a professional page.
+**1** [Write a résumé](docs/guide/en/features.md#topic-write-resume) · **2** [Keep your facts right](docs/guide/en/features.md#topic-confirm-facts) · **3** [Send a link](docs/guide/en/features.md#topic-share-link)
 
-[View a static illustration](docs/images/journey.png) · [Open the animated workflow](docs/images/journey.gif)
+### Inside Vitrin
+
+Tell a stronger career story without inventing a single fact. Build a Persian or English résumé, tailor it to an opening and publish a professional page.
+
+[![Vitrin home in dark mode](docs/images/resana-dark.png)](docs/guide/en/index.md)
 
 ## Start with a real task
 
 ### Share the right résumé with one reader
 
 Make a copy of your résumé for a support lead opening. Compare each suggested edit with the source, keep one measurable example and preview the recipient view before creating a time-limited link.
+
+![Vitrin workspace in English](docs/images/workspace.png)
+
+### Follow the workflow
 
 <p align="center"><img src="docs/guide/figures/guide-write-resume.svg" alt="Write a résumé" width="624"></p>
 
@@ -42,14 +60,25 @@ Make a copy of your résumé for a support lead opening. Compare each suggested 
 | 2 | [Keep your facts right](docs/guide/en/features.md#topic-confirm-facts) | Compare the résumé with your approved facts. Removing a fact leaves existing text intact. |
 | 3 | [Send a link](docs/guide/en/features.md#topic-share-link) | Preview the link as a recipient. Revoke it and confirm that the page is no longer available. |
 
-![Vitrin workspace in English](docs/images/workspace.png)
+**[Edit a résumé beside its live preview and keep other versions intact.](docs/guide/en/features.md)**
+
+![Edit a résumé beside its live preview and keep other versions intact.](docs/images/workflow.png)
 
 > [!TIP]
 > **The preview contains only selected contact fields.** Preview the link as a recipient. PDF download and contact visibility are separate choices. Revoke an expired invitation and check the old link in a signed-out browser. A downloaded file remains with its recipient.
 
 The first-party assistant has separate permissions for reading and writing facts and starting imports. Those scopes stay private to the first-party assistant. Review the underlying document before confirming an imported statement.
 
+**[Compare each suggested rewrite with its source. Accept or reject edits one at a time.](docs/guide/en/features.md)**
+
+![Compare each suggested rewrite with its source. Accept or reject edits one at a time.](docs/images/detail.png)
+
 ## AI agents and human review
+
+<p>
+<a href="docs/guide/en/agents.md"><img src="docs/guide/badges/copilot.svg" alt="AI assistant" height="28"></a>
+<a href="docs/guide/en/agents.md#access-and-effects"><img src="docs/guide/badges/permissions.svg" alt="Permissions" height="28"></a>
+</p>
 
 Open Copilot in the relevant account. Try this request against a record you can inspect.
 
@@ -119,6 +148,10 @@ Use the [interface inventory](docs/guide/en/interfaces.md) to identify the opera
 
 ## Install with Docker
 
+<p>
+<a href="docs/guide/en/deployment.md#deploy-docker"><img src="docs/guide/badges/docker.svg" alt="Docker Compose" height="28"></a>
+</p>
+
 Run these commands in a checkout of this repository with Docker, Compose v2 and Make available. Start Core first. Register the client and callback, then configure the server credential, a new session secret and a distinct PostgreSQL password. Use a fictional résumé when trying imports, suggestions and exports.
 
 ```bash
@@ -137,6 +170,10 @@ docker compose logs --tail=60 web api worker
 [Deployment guide](docs/guide/en/deployment.md) · [First workflow](docs/guide/en/features.md) · [Developer setup](DEVELOPMENT.md)
 
 ## Kubernetes and Helm
+
+<p>
+<a href="docs/guide/en/deployment.md#deploy-kubernetes"><img src="docs/guide/badges/helm.svg" alt="Helm" height="28"></a>
+</p>
 
 <p align="center"><img src="docs/guide/figures/kubernetes.svg" alt="Vitrin Helm chart and 5 workloads" width="624"></p>
 
@@ -172,6 +209,10 @@ Inspect import and export jobs separately from the editor. Reopen the saved rés
 
 ## Ansible release checks
 
+<p>
+<a href="docs/guide/en/deployment.md#deploy-ansible"><img src="docs/guide/badges/ansible.svg" alt="Ansible" height="28"></a>
+</p>
+
 Use [the release playbook](deploy/ansible/release.yml) from the product checkout. The initial check leaves the cluster unchanged. Prepare an absolute, private values file for your target environment.
 
 ```bash
@@ -186,6 +227,13 @@ ansible-playbook -i localhost, deploy/ansible/release.yml --check
 [Review values, rollout and recovery](docs/guide/en/deployment.md) before enabling an install. Choose a single owner for a release. Check the existing state before switching tools.
 
 ## OpenTofu, Terraform and GitOps
+
+<p>
+<a href="docs/guide/en/deployment.md#deploy-infrastructure"><img src="docs/guide/badges/tofu.svg" alt="OpenTofu" height="28"></a>
+<a href="deploy/cloud/preview/main.tf"><img src="docs/guide/badges/terraform.svg" alt="Terraform" height="28"></a>
+<a href="docs/guide/en/deployment.md#deploy-vagrant"><img src="docs/guide/badges/vagrant.svg" alt="Vagrant" height="28"></a>
+<a href="docs/guide/en/deployment.md#deploy-flux"><img src="docs/guide/badges/flux.svg" alt="Flux GitOps" height="28"></a>
+</p>
 
 <p align="center"><img src="docs/guide/figures/infrastructure.svg" alt="OpenTofu, Helm and Terraform" width="624"></p>
 
@@ -207,13 +255,16 @@ The sample chart renders **32 Kubernetes objects** without test hooks. Open the 
 
 ### Verify a release from GitHub and GHCR
 
+<p>
+<a href="docs/releases.md"><img src="docs/guide/badges/ghcr.svg" alt="GHCR" height="28"></a>
+<a href=".github/workflows/release.yml"><img src="docs/guide/badges/signatures.svg" alt="Signatures" height="28"></a>
+</p>
+
 Before rolling out Vitrin, match the signed container images to the Helm chart and Git commit. The [release guide](docs/releases.md) lists the image paths, checksums and verification commands.
 
 [Follow the release, VM and GitOps instructions](docs/guide/en/deployment.md) · [Explore the interactive guide](docs/explore.html#infrastructure)
 
 ## Explore the guides
-
-[![Vitrin home in dark mode](docs/images/resana-dark.png)](docs/guide/en/index.md)
 
 [![Vitrin interactive manual in dark mode](docs/images/manual-dark.png)](docs/explore.html)
 

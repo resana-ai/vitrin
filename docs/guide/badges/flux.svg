@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="label" width="114" height="28" viewBox="0 0 114 28">
+<title id="label">Flux GitOps</title>
+<rect width="114" height="28" rx="6" fill="#006e83"/>
+<path d="M2 9a7 7 0 0 1 12-5l2 2m0-4v4h-4m4 3a7 7 0 0 1-12 5l-2-2m0 4v-4h4" transform="translate(8 5)" fill="none" stroke="#ffffff" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+<g font-family="DejaVu Sans,Arial,sans-serif" font-size="11.5" fill="#ffffff" text-anchor="middle">
+<text x="69.0" y="18.5" font-weight="600">Flux GitOps</text>
+</g>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="label" width="86" height="28" viewBox="0 0 86 28">
+<title id="label">Next.js</title>
+<rect width="86" height="28" rx="6" fill="#564473"/>
+<path d="M2 3h14v12H2zM2 7h14M5 5h.2M8 5h.2M5 10h5M5 12h7" transform="translate(8 5)" fill="none" stroke="#ffffff" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+<g font-family="DejaVu Sans,Arial,sans-serif" font-size="11.5" fill="#ffffff" text-anchor="middle">
+<text x="55.0" y="18.5" font-weight="600">Next.js</text>
+</g>
+</svg>

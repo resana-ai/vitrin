@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="label" width="107" height="28" viewBox="0 0 107 28">
+<title id="label">PostgreSQL</title>
+<rect width="107" height="28" rx="6" fill="#3853a2"/>
+<path d="M2 4a7 3 0 1 0 14 0 7 3 0 1 0-14 0v10a7 3 0 0 0 14 0V4M2 9a7 3 0 0 0 14 0" transform="translate(8 5)" fill="none" stroke="#ffffff" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+<g font-family="DejaVu Sans,Arial,sans-serif" font-size="11.5" fill="#ffffff" text-anchor="middle">
+<text x="65.5" y="18.5" font-weight="600">PostgreSQL</text>
+</g>
+</svg>

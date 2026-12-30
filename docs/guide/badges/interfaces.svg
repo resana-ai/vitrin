@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="label" width="103" height="28" viewBox="0 0 103 28">
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="label" width="99" height="28" viewBox="0 0 99 28">
 <title id="label">API · 128</title>
-<rect x=".5" y=".5" width="102" height="27" rx="6" fill="#111214" stroke="#3c3e42"/>
-<path d="M5 4 1 9l4 5M12 4l4 5-4 5M10 2 7 16" transform="translate(9 5)" fill="none" stroke="#e9e9eb" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M62 5v18" stroke="#44464b"/>
-<g font-family="DejaVu Sans,Arial,sans-serif" font-size="11" text-anchor="middle">
-<text x="43.5" y="18" fill="#d3d4d7">API</text>
-<text x="82.5" y="18" font-weight="bold" fill="#ffffff">128</text>
+<rect width="99" height="28" rx="6" fill="#155fba"/>
+<path d="M5 4 1 9l4 5M13 4l4 5-4 5M11 2 7 16" transform="translate(8 5)" fill="none" stroke="#ffffff" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+<g font-family="DejaVu Sans,Arial,sans-serif" font-size="11.5" fill="#ffffff" text-anchor="middle">
+<text x="41.0" y="18.5" font-weight="600">API</text>
+<path fill="#101821" d="M58 0h35q6 0 6 6v16q0 6-6 6h-35z"/>
+<text x="78.5" y="18.5" font-weight="bold">128</text>
 </g>
 </svg>

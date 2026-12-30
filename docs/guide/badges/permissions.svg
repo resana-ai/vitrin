@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="label" width="114" height="28" viewBox="0 0 114 28">
+<title id="label">Permissions</title>
+<rect width="114" height="28" rx="6" fill="#975014"/>
+<path d="M9 1l7 3v5q0 5-7 8-7-3-7-8V4zM5.5 9l2.4 2.2L13 6" transform="translate(8 5)" fill="none" stroke="#ffffff" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+<g font-family="DejaVu Sans,Arial,sans-serif" font-size="11.5" fill="#ffffff" text-anchor="middle">
+<text x="69.0" y="18.5" font-weight="600">Permissions</text>
+</g>
+</svg>

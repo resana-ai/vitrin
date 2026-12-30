@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="label" width="117" height="28" viewBox="0 0 117 28">
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="label" width="112" height="28" viewBox="0 0 112 28">
 <title id="label">Guides · 14</title>
-<rect x=".5" y=".5" width="116" height="27" rx="6" fill="#111214" stroke="#3c3e42"/>
-<path d="M2 3h5v5H2z M10 3h5v5h-5z M2 11h5v5H2z M10 11h5v5h-5z" transform="translate(9 5)" fill="none" stroke="#e9e9eb" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M83 5v18" stroke="#44464b"/>
-<g font-family="DejaVu Sans,Arial,sans-serif" font-size="11" text-anchor="middle">
-<text x="54.0" y="18" fill="#d3d4d7">Guides</text>
-<text x="100.0" y="18" font-weight="bold" fill="#ffffff">14</text>
+<rect width="112" height="28" rx="6" fill="#167b5c"/>
+<path d="M2 3h5v5H2zM11 3h5v5h-5zM2 11h5v5H2zM11 11h5v5h-5z" transform="translate(8 5)" fill="none" stroke="#ffffff" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+<g font-family="DejaVu Sans,Arial,sans-serif" font-size="11.5" fill="#ffffff" text-anchor="middle">
+<text x="51.5" y="18.5" font-weight="600">Guides</text>
+<path fill="#101821" d="M79 0h27q6 0 6 6v16q0 6-6 6h-27z"/>
+<text x="95.5" y="18.5" font-weight="bold">14</text>
 </g>
 </svg>

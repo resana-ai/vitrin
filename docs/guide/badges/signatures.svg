@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="label" width="107" height="28" viewBox="0 0 107 28">
+<title id="label">Signatures</title>
+<rect width="107" height="28" rx="6" fill="#227147"/>
+<path d="M3 7a6 6 0 1 0 12 0A6 6 0 1 0 3 7M6 7l2 2 4-4M5 12l-1 5 5-2 5 2-1-5" transform="translate(8 5)" fill="none" stroke="#ffffff" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+<g font-family="DejaVu Sans,Arial,sans-serif" font-size="11.5" fill="#ffffff" text-anchor="middle">
+<text x="65.5" y="18.5" font-weight="600">Signatures</text>
+</g>
+</svg>

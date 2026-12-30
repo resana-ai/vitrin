@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="label" width="133" height="28" viewBox="0 0 133 28">
+<title id="label">MCP tools · 76</title>
+<rect width="133" height="28" rx="6" fill="#b44321"/>
+<path d="M5 1v5m8-5v5M3 6h12v3a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zM9 14v3" transform="translate(8 5)" fill="none" stroke="#ffffff" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+<g font-family="DejaVu Sans,Arial,sans-serif" font-size="11.5" fill="#ffffff" text-anchor="middle">
+<text x="62.0" y="18.5" font-weight="600">MCP tools</text>
+<path fill="#101821" d="M100 0h27q6 0 6 6v16q0 6-6 6h-27z"/>
+<text x="116.5" y="18.5" font-weight="bold">76</text>
+</g>
+</svg>
