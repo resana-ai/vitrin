@@ -283,7 +283,7 @@ function activate(key, focus = false) {
     near.add(other);
     const link = connect('a','',list);
     link.className = 'step';
-    link.href = '#component-' + other;
+    link.href = '#component-' + encodeURIComponent(other);
     const span = connect('span','',link);
     const direction = edge.return ? 'Both ways' : along ? 'To' : 'From';
     connect('strong',direction + ' · ' + data.nodes[other].title,span);
@@ -352,7 +352,8 @@ find('figcaption').hidden = false;
 find('#compact').hidden = false;
 find('.tools').hidden = false;
 restore();
-find('#values').href = '../../deploy/helm/' + data.chart + '/values.yaml';
+if (!/^[a-z][a-z0-9-]*$/.test(data.chart)) throw new Error('Unknown Helm chart');
+find('#values').href = '../../deploy/helm/' + encodeURIComponent(data.chart) + '/values.yaml';
 find('#chart').textContent = 'Helm chart / ' + data.chart;
 const plan = [];
 const display = new Intl.NumberFormat("en-US",{maximumFractionDigits:6});

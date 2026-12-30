@@ -5,8 +5,29 @@
  const sourceViewer=/(?:\/src\/resana_core\/web\/static|\/(?:apps\/(?:web|manager)|services\/jaryan-web|masir-web)\/public)\/reference\/(?:index\.html)?$/.test(location.pathname);
  const standalone=sourceViewer||location.protocol==="file:";
  const core=offline||location.pathname.includes("/static/reference/");
- const products="core kadr niroo fori ahanroba moaref pazira vaght tavan sohbat tik shafaf tajrobe jooya separ masir jaryan vitrin".split(" ");
- const key=products.includes(q.get("product"))?q.get("product"):"core";
+ const files={
+   core:["core.js",null],
+   kadr:["kadr.js","kadr.tools.js"],
+   niroo:["niroo.js","niroo.tools.js"],
+   fori:["fori.js","fori.tools.js"],
+   ahanroba:["ahanroba.js","ahanroba.tools.js"],
+   moaref:["moaref.js","moaref.tools.js"],
+   pazira:["pazira.js","pazira.tools.js"],
+   vaght:["vaght.js","vaght.tools.js"],
+   tavan:["tavan.js","tavan.tools.js"],
+   sohbat:["sohbat.js","sohbat.tools.js"],
+   tik:["tik.js","tik.tools.js"],
+   shafaf:["shafaf.js","shafaf.tools.js"],
+   tajrobe:["tajrobe.js","tajrobe.tools.js"],
+   jooya:["jooya.js","jooya.tools.js"],
+   separ:["separ.js","separ.tools.js"],
+   masir:["masir.js","masir.tools.js"],
+   jaryan:["jaryan.js","jaryan.tools.js"],
+   vitrin:["vitrin.js","vitrin.tools.js"]
+ };
+ const products=Object.keys(files);
+ const key=products.find(id=>id===q.get("product"))??"core";
+ const [catalogURL,toolsURL]=core?files[key]:["catalog.js","tools.js"];
  const lang=q.get("lang")==="fa"?"fa":"en", fa=lang==="fa";
  const t=(en,faText)=>fa?faText:en;
  const local=v=>typeof v==="string"?v:v?.[lang]||v?.en||v?.fa||"";
@@ -565,12 +586,12 @@
      draw();
    }
  };
- const script=make("script");script.src=core?key+".js":"catalog.js";
+ const script=make("script");script.src=catalogURL;
  script.onerror=()=>{$("notice").textContent=t("Could not load the reference. Reload this page.","بارگذاری راهنما ناموفق بود. صفحه را دوباره باز کنید.")};
- if(core&&key==="core") document.head.append(script);
+ if(!toolsURL) document.head.append(script);
  else {
    const schema=make("script");
-   schema.src=core?key+".tools.js":"tools.js";
+   schema.src=toolsURL;
    schema.onload=schema.onerror=()=>document.head.append(script);
    document.head.append(schema);
  }

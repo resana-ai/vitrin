@@ -131,7 +131,7 @@
     $("progress").textContent = t("Step " + num(i+1) + " of 3", "گام " + num(i+1) + " از ۳");
     $("step-name").textContent = title;
     $("step-link").href = route("handbook", item.id);
-    $("feature-page").href = "#guide/" + item.id;
+    $("feature-page").href = "#guide/" + encodeURIComponent(item.id);
     const note = data.chapters.find(ch => ch.id === item.id);
     $("step-note").replaceChildren(make("strong", t("Watch for this", "نکتهٔ کاربردی")), make("p", local(note.tip)));
     const phases = t(["Before you begin","What to do","Check the result"], ["پیش از شروع","مراحل انجام","بررسی نتیجه"]);
@@ -356,7 +356,9 @@
   const verify = instruction(t("Open the application","باز کردن برنامه"),
     t("Check that the landing page loads. Sign in with a test account before trying the first step above.",
       "نمایش صفحهٔ نخست را بررسی کنید. پیش از اجرای گام اول، با حساب آزمایشی وارد شوید."));
-  const address = "http://localhost:" + data.port;
+  const port = Number(data.port);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) throw new RangeError("Invalid local port");
+  const address = "http://localhost:" + port;
   const launch = make("a",address);
   launch.dir = "ltr";
   launch.href = address;
