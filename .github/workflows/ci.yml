@@ -45,7 +45,8 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install --no-install-recommends -y \
             texlive-xetex texlive-lang-arabic texlive-latex-extra \
-            texlive-fonts-recommended lmodern fonts-vazirmatn
+            texlive-fonts-recommended lmodern fonts-vazirmatn poppler-utils
+          command -v pdftoppm
           kpsewhich xepersian.sty
           kpsewhich pzdr.tfm
           fc-match -f '%{family}' 'Vazirmatn' | grep -F Vazirmatn

@@ -29,9 +29,11 @@ def test_pow_challenge_generation_and_verification():
     is_valid = service.verify_solution(challenge_str, nonce, difficulty=2)
     assert is_valid is True
 
-    # Verify invalid solution fails
-    bad_valid = service.verify_solution(challenge_str, nonce + 99999, difficulty=2)
-    assert bad_valid is False
+    # A random offset can itself be valid. Check the already rejected input
+    # when present, and always verify rejection of a mismatched challenge.
+    if nonce > 0:
+        assert not service.verify_solution(challenge_str, nonce - 1, difficulty=2)
+    assert not service.verify_solution("invalid", nonce, difficulty=2)
 
 
 def test_a_challenge_is_bound_to_its_page_its_key_and_its_time():
