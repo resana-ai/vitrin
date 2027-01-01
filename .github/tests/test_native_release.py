@@ -167,7 +167,7 @@ class TestNativeRelease:
     @pytest.mark.parametrize(
         "row",
         [
-            {"tags": ["ghcr.io/resana-ai/product/web:latest"]},
+            {"tags": ["ghcr.io/resana-ai/product/web:1.2.3"]},
             {"platforms": ["linux/arm64"]},
             {"output": ["type=image,push=true"]},
             {"output": [{"type": "image", "name": "ghcr.io/other/wrong"}]},
