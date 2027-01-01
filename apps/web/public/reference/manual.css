@@ -51,6 +51,7 @@ html[dir=rtl] .art-key{direction:rtl;padding:4px 4px 4px 10px}
 .art-key:is(.hot,:hover,:focus-visible){border-color:var(--ink)}
 .art-key:is(.hot,:hover,:focus-visible) i{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .art-key:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.art-map>.art-sheet :is(.art-key,.art-zoom){scroll-margin-block-start:100px}
 .art-zoom{position:absolute;bottom:0;right:0;display:inline-flex;align-items:center;justify-content:center;color:inherit;background:transparent;cursor:pointer;border:1px solid var(--line-strong);border-radius:7px;width:44px;height:44px;padding:10px}
 .art-sheet:not([data-zoom-ready]) .art-zoom{display:none}
 .art-sheet:not(:has(svg[data-live])){display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;direction:inherit}
@@ -63,7 +64,9 @@ dialog[open] .art-zoom svg:last-child{display:block}
 .art-map dialog::backdrop{background:#000d}
 body:has(.art-map dialog[open]){overflow:hidden}
 .art-map dialog .art-key{font-size:clamp(12px,2vw,17px)}
-.art-destination,:is(.manual-body li,.shell section,.shell div):target{scroll-margin-block-start:100px}
+
+.art-destination,:is(.manual-body li,.shell section,.shell div):target,
+:where(main:has([data-art])) :target{scroll-margin-block-start:100px}
 .manual-body li:target{outline:1px solid var(--line-strong);outline-offset:6px;border-radius:6px}
 @media(max-width:850px){
  .with-art,.manual-intro.with-art{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}

@@ -22,7 +22,7 @@ Vitrin helps you tailor a résumé without losing the original. Start with your 
 </p>
 
 <p align="center">
-<a href="docs/guide/en/index.md">Start here</a> · <a href="docs/guide/en/features.md">Features</a> · <a href="docs/guide/en/agents.md">AI agents</a> · <a href="docs/guide/en/deployment.md#deploy-kubernetes">Kubernetes</a> · <a href="docs/guide/en/deployment.md#deploy-infrastructure">OpenTofu &amp; Terraform</a> · <a href="docs/guide/en/interfaces.md">API and MCP</a> · <a href="docs/explore.html">Interactive manual</a>
+<a href="docs/guide/en/index.md">Start here</a> · <a href="docs/guide/en/features.md">Features</a> · <a href="docs/guide/en/agents.md">AI agents</a> · <a href="docs/guide/en/deployment.md#deploy-kubernetes">Kubernetes</a> · <a href="docs/guide/en/deployment.md#deploy-infrastructure">OpenTofu &amp; Terraform</a> · <a href="docs/guide/en/interfaces.md">API and MCP</a> · <a href="docs/explore.html">Interactive manual (open from checkout)</a>
 </p>
 
 <p align="center">
@@ -48,7 +48,9 @@ Tell a stronger career story without inventing a single fact. Build a Persian or
 
 Make a copy of your résumé for a support lead opening. Compare each suggested edit with the source, keep one measurable example and preview the recipient view before creating a time-limited link.
 
-![Vitrin workspace in English](docs/images/workspace.png)
+**[Choose which résumé to open before tailoring a copy for a job.](docs/guide/en/features.md#topic-write-resume)**
+
+![Choose which résumé to open before tailoring a copy for a job.](docs/images/workspace.png)
 
 ### Follow the workflow
 
@@ -60,7 +62,7 @@ Make a copy of your résumé for a support lead opening. Compare each suggested 
 | 2 | [Keep your facts right](docs/guide/en/features.md#topic-confirm-facts) | Compare the résumé with your approved facts. Removing a fact leaves existing text intact. |
 | 3 | [Send a link](docs/guide/en/features.md#topic-share-link) | Preview the link as a recipient. Revoke it and confirm that the page is no longer available. |
 
-**[Edit a résumé beside its live preview and keep other versions intact.](docs/guide/en/features.md)**
+**[Edit a résumé beside its live preview and keep other versions intact.](docs/guide/en/features.md#topic-write-resume)**
 
 ![Edit a résumé beside its live preview and keep other versions intact.](docs/images/workflow.png)
 
@@ -69,15 +71,15 @@ Make a copy of your résumé for a support lead opening. Compare each suggested 
 
 The first-party assistant has separate permissions for reading and writing facts and starting imports. Those scopes stay private to the first-party assistant. Review the underlying document before confirming an imported statement.
 
-**[Compare each suggested rewrite with its source. Accept or reject edits one at a time.](docs/guide/en/features.md)**
+**[Check each proposed edit against the original sentence before accepting or rejecting it.](docs/guide/en/features.md#topic-match-job)**
 
-![Compare each suggested rewrite with its source. Accept or reject edits one at a time.](docs/images/detail.png)
+![Check each proposed edit against the original sentence before accepting or rejecting it.](docs/images/detail.png)
 
 ### Keep the evidence behind each edit
 
 Confirm a role, a project or a skill once and reuse it across résumés. Before restoring a version, open its preview and check what changed. You can revisit the earlier wording without losing sight of the source.
 
-**[Review work history and project details before using them in a résumé.](docs/guide/en/features.md)**
+**[Review work history and project details before using them in a résumé.](docs/guide/en/features.md#topic-confirm-facts)**
 
 ![Review work history and project details before using them in a résumé.](docs/images/page.png)
 
@@ -122,7 +124,7 @@ sequenceDiagram
 > [!CAUTION]
 > A recipient can keep a downloaded copy after a link expires. Preview the recipient view and check download and contact permissions separately.
 
-**[Compare two revisions and preview the earlier résumé before restoring it.](docs/guide/en/features.md)**
+**[Compare two revisions and preview the earlier résumé before restoring it.](docs/guide/en/features.md#topic-write-resume)**
 
 ![Compare two revisions and preview the earlier résumé before restoring it.](docs/images/context.png)
 
