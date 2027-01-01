@@ -82,6 +82,26 @@ it("omits the one-time warning for a custom address", async () => {
   expect(screen.queryByText(MESSAGES.en.shares.once)).toBeNull();
 });
 
+it("retries a refused link with the same contact and download choices", async () => {
+  api.shareResume.mockResolvedValueOnce({
+    ok: false, error: { status: 422, title: "Review link details", fields: { slug: "Invalid" } },
+  });
+  renderUI(<ShareForm resumes={resumes} />, "en");
+  toggle(/Show contact details/);
+  toggle(/Allow download/);
+  await submit();
+  expect(screen.getByText("Review link details")).toBeVisible();
+  expect(screen.getByRole("switch", { name: /Show contact details/ })).toBeChecked();
+  expect(screen.getByRole("switch", { name: /Allow download/ })).toBeChecked();
+  expect(screen.queryByText(made.url)).toBeNull();
+  await submit();
+  expect(api.shareResume).toHaveBeenCalledTimes(2);
+  for (const [form] of api.shareResume.mock.calls) {
+    expect(Object.fromEntries(form as FormData)).toMatchObject({ allow_download: "on", show_contacts: "on" });
+  }
+  expect(screen.getByText(made.url)).toBeVisible();
+});
+
 it("edits only the requested link and flags while retaining a blank replacement password", async () => {
   renderUI(<LinkSettings link={{
     id: "l2", resume_id: "design", purpose: null, mode: "latest", version_no: null,

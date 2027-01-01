@@ -26,11 +26,11 @@ export function useFieldError(name: string): string | undefined {
   return useContext(FieldErrors)?.[name];
 }
 
-function report(result: ActionResult, fallback: string | undefined) {
+function report(result: ActionResult, fallback: string | undefined, source: "form" | "button") {
   if (result.ok) {
     const title = result.message ?? fallback;
     if (title) toast({ title, tone: "success" });
-  } else if (!result.error.fields) {
+  } else if (source === "button" || !result.error.fields) {
     toast({ title: result.error.title, description: result.error.detail ?? undefined, tone: "danger" });
   }
 }
@@ -71,11 +71,14 @@ export function ActionForm<T>({
   // React resets the form when the action commits. A second, earlier reset can
   // clear the next entry's fields while the person is already filling them in.
   const hold = useRef(false);
+  // A successful submission only covers the values captured by that submission.
+  // Keep later edits through React's reset, including a redirect and return.
+  const editedAfterSubmit = useRef<boolean | null>(null);
   const [visit, setVisit] = useState(0);
   useEffect(
     () => () => {
       if (sent.current) {
-        setVisit((n) => n + 1);
+        if (!editedAfterSubmit.current) setVisit((n) => n + 1);
         setKey(crypto.randomUUID());
       }
       sent.current = false;
@@ -84,10 +87,11 @@ export function ActionForm<T>({
   );
   const [state, dispatch] = useActionState(async (_: ActionResult<T> | null, form: FormData) => {
     sent.current = true;
+    editedAfterSubmit.current = false;
     const result = await action(form);
     sent.current = false;
     hold.current = !result.ok || (keep && !reset);
-    report(result, success);
+    report(result, success, "form");
     if (result.ok) {
       setKey(crypto.randomUUID());
       onSuccess?.(result);
@@ -100,8 +104,17 @@ export function ActionForm<T>({
       key={visit}
       id={id}
       action={dispatch}
-      onReset={(event) => {
-        if (hold.current) event.preventDefault();
+      onChangeCapture={() => {
+        if (editedAfterSubmit.current !== null) editedAfterSubmit.current = true;
+      }}
+      onResetCapture={(event) => {
+        if (hold.current || editedAfterSubmit.current) {
+          // Radix controls have native form reset listeners. Intercept before
+          // those listeners can undo the choices the person is about to retry.
+          event.preventDefault();
+          event.stopPropagation();
+        }
+        editedAfterSubmit.current = null;
         hold.current = false;
       }}
       className={className}
@@ -158,7 +171,7 @@ export function ActionButton<T>({
         form.set("_idem", key);
         for (const [name, value] of Object.entries(fields ?? {})) form.set(name, value);
         const result = await action(form);
-        report(result, success);
+        report(result, success, "button");
         if (result.ok) {
           setKey(crypto.randomUUID());
           setOpen(false);
