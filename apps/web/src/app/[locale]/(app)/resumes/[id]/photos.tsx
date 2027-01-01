@@ -109,9 +109,24 @@ export function Photos({ chosen, shown, shape, onChoose, onShow, onShape }: { ch
                 {/* eslint-disable-next-line @next/next/no-img-element -- private: only this person's cookie opens it */}
                 <img src={`/api/photos/${photo.id}`} alt="" width={72} height={72} className="size-18 object-cover" />
               </button>
-              <Button variant="ghost" size="icon-sm" disabled={pending} aria-label={t("deletePhoto", { n: i + 1 })} onClick={() => setAsking(photo.id)}>
-                <Trash2 aria-hidden />
-              </Button>
+              <ConfirmDialog
+                open={asking === photo.id}
+                onOpenChange={(open) => setAsking(open ? photo.id : null)}
+                trigger={
+                  <Button variant="ghost" size="icon-sm" disabled={pending} aria-label={t("deletePhoto", { n: i + 1 })}>
+                    <Trash2 aria-hidden />
+                  </Button>
+                }
+                title={t("deletePhotoTitle")}
+                description={t("deletePhotoBody")}
+                confirmLabel={t("deletePhotoYes")}
+                cancelLabel={common("cancel")}
+                tone="danger"
+                loading={pending}
+                onConfirm={() => {
+                  if (asking === photo.id) remove(photo.id);
+                }}
+              />
             </li>
           ))}
         </ul>
@@ -123,19 +138,6 @@ export function Photos({ chosen, shown, shape, onChoose, onShow, onShape }: { ch
           <Segmented className="justify-self-start" label={t("shape")} value={shape} onValueChange={(value) => onShape(value as "round" | "square")} options={(["round", "square"] as const).map((value) => ({ value, label: t(`shapes.${value}`) }))} />
         </>
       ) : null}
-      <ConfirmDialog
-        open={asking !== null}
-        onOpenChange={(open) => (open ? undefined : setAsking(null))}
-        title={t("deletePhotoTitle")}
-        description={t("deletePhotoBody")}
-        confirmLabel={t("deletePhotoYes")}
-        cancelLabel={common("cancel")}
-        tone="danger"
-        loading={pending}
-        onConfirm={() => {
-          if (asking) remove(asking);
-        }}
-      />
     </Card>
   );
 }

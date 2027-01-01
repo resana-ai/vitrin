@@ -394,9 +394,17 @@ export function CommandPalette({
         close();
       }
     };
+    // Back and Forward replace the page under this persistent workspace.
+    // Leave focus to the destination instead of refocusing the previous record.
+    const onHistory = () => {
+      opener.current = null;
+      close();
+    };
+    if (open) window.addEventListener("popstate", onHistory);
     window.addEventListener("keydown", onKey);
     window.addEventListener(OPEN, show);
     return () => {
+      window.removeEventListener("popstate", onHistory);
       window.removeEventListener("keydown", onKey);
       window.removeEventListener(OPEN, show);
     };
@@ -435,7 +443,13 @@ export function CommandPalette({
         <div
           className="rcp-scrim"
           role="presentation"
-          onMouseDown={(event) => event.target === event.currentTarget && close()}
+          onMouseDown={(event) => {
+            // A click on plain text or the scrim otherwise moves focus to the
+            // document, outside our Tab loop or away from the restored trigger.
+            if (event.target instanceof Element && event.target.closest("input, button")) return;
+            event.preventDefault();
+            if (event.target === event.currentTarget) close();
+          }}
         >
           <div
             className="rcp-panel"

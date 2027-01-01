@@ -1,7 +1,58 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
 import { CommandField, CommandPalette } from "./command-palette";
+
+it.each(["en", "fa"] as const)("keeps keyboard control after tapping empty results or the backdrop (%s)", async (locale) => {
+  const user = userEvent.setup();
+  const navigate = vi.fn();
+  render(
+    <>
+      <CommandField locale={locale} copilot={false} />
+      <CommandPalette product="vitrin" locale={locale} onNavigate={navigate} />
+    </>,
+  );
+  const trigger = screen.getByRole("button");
+  await user.click(trigger);
+  const input = screen.getByRole("combobox");
+  await user.type(input, "xyz");
+  await user.click(screen.getByRole("status"));
+  expect(input).toHaveFocus();
+  await user.tab();
+  expect(screen.getByRole("button", { name: locale === "fa" ? "پاک کردن جست‌وجو" : "Clear search" })).toHaveFocus();
+  await user.keyboard("{Escape}");
+  expect(trigger).toHaveFocus();
+  await user.keyboard("{Enter}");
+  await user.click(screen.getByRole("dialog").parentElement!);
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(trigger).toHaveFocus();
+  expect(navigate).not.toHaveBeenCalled();
+});
+
+it.each(["en", "fa"] as const)("drops the previous page's open search on history navigation (%s)", (locale) => {
+  const navigate = vi.fn();
+  render(
+    <>
+      <button type="button">Record</button>
+      <CommandField locale={locale} copilot={false} />
+      <CommandPalette product="vitrin" locale={locale} links={[{ href: "/account", label: "Profile" }]} onNavigate={navigate} />
+    </>,
+  );
+  const record = screen.getByText("Record");
+  record.focus();
+  fireEvent.keyDown(record, { key: "k", ctrlKey: true });
+  fireEvent.change(screen.getByRole("combobox"), { target: { value: "prof" } });
+  fireEvent(window, new PopStateEvent("popstate"));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(record).not.toHaveFocus();
+  expect(navigate).not.toHaveBeenCalled();
+  const trigger = screen.getByRole("button", { name: locale === "fa" ? "رفتن به یک صفحه…" : "Jump to a page…" });
+  fireEvent.click(trigger);
+  expect(screen.getByRole("combobox")).toHaveValue("");
+  fireEvent.keyDown(screen.getByRole("combobox"), { key: "Escape" });
+  expect(trigger).toHaveFocus();
+});
 
 it.each(["fa", "en"] as const)("keeps the search and close actions reachable inside the palette (%s)", (locale) => {
   render(

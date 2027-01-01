@@ -1,10 +1,12 @@
-import { act, fireEvent, screen, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { chosenTemplates, type Design, type Preview } from "@/lib/design";
 import type { Content } from "@/lib/resume";
-import { renderUI } from "@/test/intl";
+import { MESSAGES, renderUI } from "@/test/intl";
 import { DesignPanel } from "./design-panel";
+import { Photos } from "./photos";
 
 const fit = vi.hoisted(() => vi.fn());
 const notify = vi.hoisted(() => vi.fn());
@@ -119,6 +121,31 @@ it("keeps the user’s choice through rejected files and failed uploads", async 
     expect(notify).toHaveBeenLastCalledWith(expect.objectContaining({ title: expect.stringContaining(title), tone: "danger" }));
     expect(content().basics?.photo).toBe("original");
   }
+});
+
+it.each(["fa", "en"] as const)("returns to the correct photo after dismissing deletion (%s)", async (locale) => {
+  const user = userEvent.setup();
+  const choosePhoto = vi.fn();
+  request.mockResolvedValueOnce(Response.json([{ id: "one" }, { id: "two" }]));
+  renderUI(
+    <Photos chosen="one" shown shape="round" onChoose={choosePhoto} onShow={vi.fn()} onShape={vi.fn()} />,
+    locale,
+  );
+  const controls = await screen.findAllByRole("button", { name: locale === "fa" ? /^حذف عکس / : /^Delete photo / });
+  expect(controls).toHaveLength(2);
+  const second = controls[1]!;
+  second.focus();
+  await user.keyboard("{Enter}");
+  const cancel = screen.getByRole("button", { name: MESSAGES[locale].common.cancel });
+  expect(cancel).toHaveFocus();
+  await user.keyboard("{Escape}");
+  await waitFor(() => expect(second).toHaveFocus());
+  await user.click(controls[0]!);
+  await user.click(screen.getByRole("button", { name: MESSAGES[locale].common.cancel }));
+  await waitFor(() => expect(controls[0]).toHaveFocus());
+  expect(screen.queryByRole("alertdialog")).toBeNull();
+  expect(request).toHaveBeenCalledTimes(1);
+  expect(choosePhoto).not.toHaveBeenCalled();
 });
 
 it("lets the owner hide, crop and cancel deletion before deleting the selected portrait", async () => {
