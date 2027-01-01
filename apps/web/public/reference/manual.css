@@ -579,7 +579,9 @@ html:has(.field-manual) { scroll-padding-block-start:88px;scroll-behavior:auto }
   .field-manual .bar {gap:1px;padding:0 13px}
   .field-manual .bar .utilities {gap:1px}
   .field-manual #language .manual-icon{display:none}
-  .field-manual .bar:has(#switch) .brand b {display:none}
+  .field-manual .bar:has(#switch) .brand b {
+    position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap
+  }
   .field-manual .brand {gap:6px;font-size:15px}
   .field-manual .bar .utilities select{min-inline-size:44px;max-inline-size:24vw;font-size:12px}
   .field-manual .chapter-grid {grid-template-columns:minmax(0,1fr)}
@@ -605,7 +607,9 @@ html:has(.field-manual) { scroll-padding-block-start:88px;scroll-behavior:auto }
   .turn-pages strong {font-size:13px}
 }
 @media(max-width:379px) {
-  .field-manual #mobile-find {display:none}
+  .field-manual .bar .utilities {flex-shrink:0}
+  .field-manual .bar .utilities select {max-inline-size:min(24vw, calc(100vw - 252px))}
+  .field-manual .brand b {overflow:hidden;text-overflow:ellipsis}
   .field-manual .brand {font-size:14px}
   .field-manual .actions a {min-height:44px}
   .field-manual .actions a.primary {padding-inline:14px}
@@ -746,8 +750,11 @@ html:has(.field-manual) { scroll-padding-block-start:88px;scroll-behavior:auto }
 .guide-art .workload {color:var(--lid)}
 .guide-art .workload:is(.selected,:hover) {color:var(--signal)}
 .guide-art .plate-part.chosen {--wire:var(--edge);--edge:var(--signal)}
-.guide-art .plate-part.chosen .plate-lifted {transform:translateY(-4px)}
-.guide-art .workload:is(.selected,:hover) .pod-cap {transform:translateY(-6px)}
+
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .guide-art .plate-part.chosen .plate-lifted {transform:translateY(-4px)}
+  .guide-art .workload:is(.selected,:hover) .pod-cap {transform:translateY(-6px)}
+}
 .guide-plate figcaption {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;margin-top:-3px}
 .guide-plate figcaption button {
   padding:7px 5px;line-height:1.55;min-height:44px;min-width:0;color:var(--muted);font-size:13px;

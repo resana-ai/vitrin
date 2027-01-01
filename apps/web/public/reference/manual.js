@@ -1093,8 +1093,19 @@ function guideIllustration(input) {
     }
     buttons[i].onfocus=()=>{focused=true;paint();};
     buttons[i].onblur=()=>{focused=false;paint();};
+
+
+    let pressed=null;
+    part.addEventListener("pointerdown",event=>{
+      pressed=null;
+      if(!event.isPrimary || event.button!==0 || id!=="kubernetes" || i!==2)return;
+      const hit=document.elementFromPoint(event.clientX,event.clientY)?.closest("[data-workload]");
+      if(hit && part.contains(hit))pressed=hit;
+    });
+    part.addEventListener("pointercancel",()=>{pressed=null;});
     part.addEventListener("click",event=>{
-      const box=event.target.closest("[data-workload]");
+      const box=(event.detail && pressed) || event.target.closest("[data-workload]");
+      pressed=null;
       if(box) document.querySelectorAll("#section-resources .unit-pick button")[Number(box.dataset.workload)]?.click();
       buttons[i].click();
     });
@@ -1291,11 +1302,12 @@ function renderManual(api) {
   const noTopics=node("p","empty-topic",t("No matching chapters. Try a role, tool or product action.","فصلی پیدا نشد. نام نقش، ابزار یا اقدام را امتحان کنید."));
   noTopics.hidden=true;
   bar.append(noTopics);
-  function setDrawer(open, focus=false) {
+  function setDrawer(open, focus=false, opener=document.activeElement) {
     const shown=open&&compact.matches;
-    if(shown && !drawer.classList.contains("visible")) savedOpener=document.activeElement;
+    if(shown && !drawer.classList.contains("visible")) savedOpener=opener;
     drawer.classList.toggle("visible",shown);
     toggle.setAttribute("aria-expanded",String(shown));
+    $("mobile-find").setAttribute("aria-expanded",String(shown));
     veil.hidden=!shown;
     document.querySelector("header").inert=shown;
     $("content").inert=shown;
@@ -1306,7 +1318,9 @@ function renderManual(api) {
     }
     if(focus) (open ? find : savedOpener || toggle).focus({preventScroll:true});
   }
-  toggle.onclick=$("mobile-find").onclick=()=>setDrawer(true,true);
+  $("mobile-find").setAttribute("aria-controls",drawer.id);
+  $("mobile-find").setAttribute("aria-expanded","false");
+  toggle.onclick=$("mobile-find").onclick=event=>setDrawer(true,true,event.currentTarget);
   close.onclick=veil.onclick=()=>setDrawer(false,true);
   compact.addEventListener("change",()=>setDrawer(false));
   find.addEventListener("input",()=>{
