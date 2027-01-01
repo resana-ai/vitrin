@@ -264,6 +264,24 @@ describe("saving while the person types", () => {
     expect(await actions.saveResume(ID, 4, steps)).toEqual({ conflict: 9 });
     expect(sent).toHaveLength(1);
   });
+  it("returns the merged document after a confirmed retry and reads without writing for a reverted edit", async () => {
+    const content = { basics: { headline: { fa: "عنوان تازه" } }, summary: { fa: "متن تازه" } };
+    answer(200, { version: 10, current_version: { content } });
+    expect(await actions.saveResume(ID, 9, steps, true)).toEqual({ revision: 10, content });
+    expect(sent[0]).toMatchObject({ method: "PATCH", path: RESUME, body: steps, headers: { "If-Match": '"9"' } });
+    expect(await actions.saveResume(ID, 10, [], true)).toEqual({ revision: 10, content });
+    expect(sent[1]).toMatchObject({ method: "GET", path: RESUME, body: undefined });
+    expect(await actions.saveResume(ID, 9, [], true)).toEqual({ conflict: 10 });
+    expect(sent.map(({ method }) => method)).toEqual(["PATCH", "GET", "GET"]);
+  });
+  it("never marks a save complete on a missing revision or incomplete conflict response", async () => {
+    answer(200, {});
+    expect(await actions.saveResume(ID, 4, steps)).toEqual({ failed: "" });
+    answer(200, { version: 4 });
+    expect(await actions.saveResume(ID, 4, steps)).toEqual({ failed: "" });
+    answer(200, { version: 5 });
+    expect(await actions.saveResume(ID, 4, steps, true)).toEqual({ failed: "" });
+  });
   it("says why it was not saved", async () => {
     answer(502, "");
     expect(await actions.saveResume(ID, 4, steps)).toEqual({ failed: "مشکلی پیش آمد" });

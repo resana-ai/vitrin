@@ -138,9 +138,14 @@ function TranslateRest({ content, lang, change }: { content: Content; lang: Lang
       if (!next) return;
       // names of tools ("Figma") are the same in both languages
       if (lang === "en" && !isPersian(next.text)) return setOffer({ path: next.path, before: next.text, text: next.text });
-      const result = await translateText(next.text, lang);
-      if (result.ok) setOffer({ path: next.path, before: next.text, text: result.data?.translated_text ?? "" });
-      else toast({ title: result.error.title, description: result.error.detail ?? undefined, tone: "danger" });
+      const result = await translateText(next.text, lang).catch(() => null);
+      if (!result?.ok) {
+        toast({ title: result?.error.title || t("noSuggestion"), description: result?.error.detail ?? undefined, tone: "danger" });
+      } else if (!result.data?.translated_text?.trim()) {
+        toast({ title: t("noSuggestion"), tone: "danger" });
+      } else {
+        setOffer({ path: next.path, before: next.text, text: result.data.translated_text });
+      }
     });
   if (!all.length) return null;
   const left = all.filter(({ path }) => !passed.includes(place(path)));
@@ -226,6 +231,7 @@ function Line(props: LineProps) {
 
 function LineActions({ resumeId, path, value, lang, onChange, onRemove, onMove, label }: LineProps) {
   const t = useTranslations("editor");
+  const questions = useTranslations("questions");
   const [offer, setOffer] = useState<Rewrite | null>(null);
   const [answer, setAnswer] = useState("");
   const [answerSaved, setAnswerSaved] = useState(false);
@@ -239,8 +245,8 @@ function LineActions({ resumeId, path, value, lang, onChange, onRemove, onMove, 
     start(async () => {
       setRewriteProblem("");
       if (offer?.needs_user_clarification && answer.trim() && !answerSaved) {
-        const kept = await answerQuestion(answer.trim());
-        if (!kept.ok) return void toast({ title: kept.error.title, tone: "danger" });
+        const kept = await answerQuestion(answer.trim()).catch(() => null);
+        if (!kept?.ok) return setRewriteProblem(kept?.error.title || questions("unconfirmed"));
         // Saving the fact and asking for new wording are separate writes. A model
         // outage must leave the confirmed answer intact and retry only the latter.
         setAnswerSaved(true);
@@ -586,29 +592,43 @@ export function Editor({ id, revision: opened, content: first, start }: { id: st
   const saved = useRef(first);
   const revision = useRef(opened);
   const busy = useRef(false);
+  const reconciling = useRef(false);
   const latest = useRef(first);
   const waiting = useDebounced(content, 900);
 
-  const save = useCallback(async () => {
-    if (busy.current) return;
+  const save = useCallback(async (confirmed = false) => {
+    if (busy.current || (reconciling.current && !confirmed)) return;
     busy.current = true;
     // goes on until what is on the screen is what is stored: typing continues while a save is on its way
     for (;;) {
       const target = latest.current;
       const steps = changes(saved.current, target);
-      if (!steps.length) {
+      if (!steps.length && !reconciling.current) {
         setState("saved");
         break;
       }
       setState("saving");
-      const answer = await saveResume(id, revision.current, steps).catch(() => ({ failed: "" }));
+      const answer = await saveResume(id, revision.current, steps, reconciling.current).catch(() => ({ failed: "" }));
       if ("revision" in answer) {
         revision.current = answer.revision;
         saved.current = target;
         setKept(answer.revision);
+        // A patch over a newer revision also retains the other tab's changes
+        // outside the edited sections. Adopt that result once typing catches up.
+        if (reconciling.current && latest.current === target) {
+          if (!answer.content) {
+            setProblem("");
+            setState("failed");
+            break;
+          }
+          reconciling.current = false;
+          saved.current = latest.current = answer.content;
+          setContent(answer.content);
+        }
         continue;
       }
       if ("conflict" in answer) {
+        reconciling.current = true;
         revision.current = answer.conflict;
         setState("conflict");
       } else {
@@ -694,7 +714,7 @@ export function Editor({ id, revision: opened, content: first, start }: { id: st
               <Button size="sm" variant="outline" onClick={() => window.location.reload()}>
                 <RotateCcw aria-hidden /> {t("loadOther")}
               </Button>
-              <Button size="sm" onClick={() => void save()}>
+              <Button size="sm" onClick={() => void save(true)}>
                 <Save aria-hidden /> {t("keepMine")}
               </Button>
             </div>
@@ -703,7 +723,7 @@ export function Editor({ id, revision: opened, content: first, start }: { id: st
           {t("conflictBody")}
         </Alert>
       ) : state === "failed" ? (
-        <Alert tone="danger" title={problem || t("failed")} action={<Button size="sm" variant="outline" onClick={() => void save()}><RotateCcw aria-hidden /> {t("again")}</Button>} />
+        <Alert tone="danger" title={problem || t("failed")} action={<Button size="sm" variant="outline" onClick={() => void save(true)}><RotateCcw aria-hidden /> {t("again")}</Button>} />
       ) : null}
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         {desk === "design" ? (

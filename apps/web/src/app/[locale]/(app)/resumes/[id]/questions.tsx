@@ -59,12 +59,16 @@ function CurrentQuestion({ ask, count, resumeId, lang, change, next }: Omit<Ques
   const send = () =>
     start(async () => {
       setProblem("");
-      const kept = await answerQuestion(answer.trim());
+      const kept = await answerQuestion(answer.trim()).catch(() => null);
+      if (!kept) return setProblem(t("unconfirmed"));
       if (!kept.ok) return setProblem(kept.error.title);
-      const result = await rewriteLine(resumeId, `/${ask.path.join("/")}/${lang}`, ask.text);
-      if (result.ok && result.data && !result.data.needs_user_clarification && result.data.rewritten_text !== ask.text) return setOffer(result.data);
+      const result = await rewriteLine(resumeId, `/${ask.path.join("/")}/${lang}`, ask.text).catch(() => null);
+      if (result?.ok && result.data && !result.data.needs_user_clarification) {
+        const proposed = result.data.rewritten_text?.trim();
+        if (proposed && proposed !== ask.text) return setOffer(result.data);
+      }
       // the answer is kept either way; without the assistant the person words the line
-      if (!result.ok) setProblem(result.error.title);
+      if (result && !result.ok) setProblem(result.error.title);
       setByHand(true);
     });
   return (

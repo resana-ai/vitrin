@@ -67,15 +67,26 @@ export async function restoreResume(form: FormData): Promise<ActionResult> {
   return send("POST", `/v1/resumes/${pathId(form, "id")}/undelete`);
 }
 
-export type Saved = { revision: number } | { conflict: number } | { failed: string };
+export type Saved = { revision: number; content?: Content } | { conflict: number } | { failed: string };
 
 /** Autosave. Says when somebody else (another tab, a second device) saved first, and never overwrites that by itself. */
-export async function saveResume(id: string, revision: number, steps: PatchStep[]): Promise<Saved> {
-  const { data, error, response } = await call<ResumeDetail>("PATCH", `/v1/resumes/${safeId(id, "id")}`, {
-    body: steps,
-    headers: { "If-Match": `"${revision}"` },
-  });
-  if (data) return { revision: data.version };
+export async function saveResume(id: string, revision: number, steps: PatchStep[], reconcile = false): Promise<Saved> {
+  const path = `/v1/resumes/${safeId(id, "id")}`;
+  // Reverting the local edits during a conflict leaves nothing to patch.
+  // Read the actual saved version instead of creating an empty revision.
+  const { data, error, response } = steps.length
+    ? await call<ResumeDetail>("PATCH", path, { body: steps, headers: { "If-Match": `"${revision}"` } })
+    : await call<ResumeDetail>("GET", path);
+  if (data) {
+    if (!Number.isSafeInteger(data.version) || data.version < 1 || (steps.length && data.version <= revision)) {
+      return { failed: "" };
+    }
+    if (!reconcile) return { revision: data.version };
+    const content = data.current_version?.content;
+    if (!content || typeof content !== "object" || Array.isArray(content)) return { failed: "" };
+    if (!steps.length && data.version !== revision) return { conflict: data.version };
+    return { revision: data.version, content };
+  }
   if (response.status === 412) return { conflict: Number((error as { current_revision?: number })?.current_revision ?? 0) };
   const result = await settle({ error, response });
   return { failed: result.ok ? "" : result.error.title };

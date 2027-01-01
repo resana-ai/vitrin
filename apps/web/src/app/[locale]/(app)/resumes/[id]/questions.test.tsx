@@ -73,6 +73,33 @@ it("keeps the answer after a failed save, then waits for an explicit decision on
   expect(screen.getByText("Workshop")).toBeVisible();
 });
 
+it("keeps the answer editable and warns about a possible write when the response is lost", async () => {
+  api.answerQuestion.mockRejectedValueOnce(new Error("interrupted"));
+  interview();
+  typeAnswer();
+  await press("Save the answer");
+  expect(screen.getByText(/Check My facts/)).toBeVisible();
+  expect(screen.getByLabelText("Your answer")).toHaveValue(" 65 analysts ");
+  expect(screen.getByRole("button", { name: "Save the answer" })).toBeEnabled();
+  expect(api.answerQuestion).toHaveBeenCalledOnce();
+  expect(api.rewriteLine).not.toHaveBeenCalled();
+});
+
+it.each(["interrupted", "blank", "unchanged"])("lets the person finish by hand after a confirmed answer and a %s rewrite", async (outcome) => {
+  if (outcome === "interrupted") api.rewriteLine.mockRejectedValueOnce(new Error("interrupted"));
+  else api.rewriteLine.mockResolvedValueOnce({ ok: true, data: { suggestion_id: "s1", rewritten_text: outcome === "blank" ? "  " : line } });
+  interview();
+  typeAnswer();
+  await press("Save the answer");
+  expect(screen.getByText("No better wording was suggested")).toBeVisible();
+  expect(screen.getByRole("textbox")).toHaveValue(line);
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: improved } });
+  await press("Accept");
+  expect(saved()).toContain(improved);
+  expect(api.answerQuestion).toHaveBeenCalledOnce();
+  expect(api.decide).not.toHaveBeenCalled();
+});
+
 it("leaves the original line in place after a rejected rewrite", async () => {
   interview();
   typeAnswer();

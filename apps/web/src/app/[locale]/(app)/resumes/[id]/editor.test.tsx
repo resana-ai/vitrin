@@ -29,6 +29,10 @@ const press = (label: string | RegExp, inside: HTMLElement = document.body) => a
 const section = (id: string) => document.getElementById(`section-${id}`)!;
 const steps = () => JSON.stringify(api.saveResume.mock.calls.at(-1)?.[2] as PatchStep[]);
 const status = () => screen.getByRole("status", { name: t("saveStatus") }).textContent;
+const merged = (fullName: string): Content => ({
+  ...content,
+  basics: { full_name: { fa: fullName }, headline: { fa: "عنوان ذخیره‌شده در برگهٔ دیگر" } },
+});
 const show = async () => {
   renderUI(<Editor id={ID} revision={4} content={content} />);
   await pass(0);
@@ -90,9 +94,58 @@ it("asks before it writes over another tab, and warns before the page is left", 
   const leave = new Event("beforeunload", { cancelable: true });
   window.dispatchEvent(leave);
   expect(leave.defaultPrevented).toBe(true);
+  api.saveResume.mockResolvedValueOnce({ revision: 10, content: merged("متن من، بیشتر") });
   await press(t("keepMine"));
   expect(api.saveResume.mock.calls[1]?.[1]).toBe(9);
   expect(steps()).toContain("متن من، بیشتر");
+  expect(steps()).not.toContain("headline");
+  expect(screen.getByDisplayValue("عنوان ذخیره‌شده در برگهٔ دیگر")).toBeVisible();
+  expect(status()).toBe(t("saved"));
+});
+
+it("reads the other tab's content when I undo all of my edits before resolving a conflict", async () => {
+  await show();
+  const opened = (name() as HTMLInputElement).value;
+  api.saveResume.mockResolvedValueOnce({ conflict: 9 });
+  type(name(), "نام موقت");
+  await pass();
+  type(name(), opened);
+  await pass();
+  expect(api.saveResume).toHaveBeenCalledOnce();
+  api.saveResume.mockResolvedValueOnce({ revision: 9, content: merged("نام جدید") });
+  await press(t("keepMine"));
+  expect(api.saveResume).toHaveBeenLastCalledWith(ID, 9, [], true);
+  expect(name()).toHaveValue("نام جدید");
+  expect(status()).toBe(t("saved"));
+  await pass();
+  expect(api.saveResume).toHaveBeenCalledTimes(2);
+});
+
+it("reconciles only after later edits are saved and asks again for a second conflicting revision", async () => {
+  await show();
+  let finish!: () => void;
+  api.saveResume
+    .mockResolvedValueOnce({ conflict: 9 })
+    .mockImplementationOnce(() => new Promise((resolve) => {
+      finish = () => resolve({ revision: 10, content: merged("اول") });
+    }))
+    .mockResolvedValueOnce({ conflict: 11 })
+    .mockResolvedValueOnce({ revision: 12, content: merged("دوم") });
+  type(name(), "اول");
+  await pass();
+  await press(t("keepMine"));
+  type(name(), "دوم");
+  await act(async () => finish());
+  await pass();
+  expect(name()).toHaveValue("دوم");
+  expect(api.saveResume).toHaveBeenCalledTimes(3);
+  expect(api.saveResume.mock.calls[2]?.[1]).toBe(10);
+  expect(steps()).toContain("دوم");
+  expect(status()).toBe(t("notSaved"));
+  await press(t("keepMine"));
+  expect(api.saveResume.mock.calls[3]?.[1]).toBe(11);
+  expect(name()).toHaveValue("دوم");
+  expect(screen.getByDisplayValue("عنوان ذخیره‌شده در برگهٔ دیگر")).toBeVisible();
   expect(status()).toBe(t("saved"));
 });
 
@@ -199,6 +252,22 @@ it("asks for a missing number instead of making one up, and keeps the answer as 
   expect(screen.getByDisplayValue("ماهی ۱۲ گزارش ساختم")).toBeInTheDocument();
 });
 
+it("keeps an unconfirmed answer editable without requesting another rewrite", async () => {
+  await show();
+  api.rewriteLine.mockResolvedValueOnce({ ok: true, data: { needs_user_clarification: true, clarification_question: "چند گزارش در ماه؟" } });
+  await press(t("rewrite"));
+  const answer = screen.getByLabelText(/چند گزارش در ماه/);
+  type(answer, "۱۲ گزارش");
+  api.answerQuestion.mockRejectedValueOnce(new Error("interrupted"));
+  await press(t("answer"));
+  expect(answer).toBeEnabled();
+  expect(answer).toHaveValue("۱۲ گزارش");
+  expect(screen.getByRole("alert")).toHaveTextContent(/ذخیره شدن جواب تأیید نشد/);
+  expect(api.answerQuestion).toHaveBeenCalledOnce();
+  expect(api.rewriteLine).toHaveBeenCalledOnce();
+  expect(api.saveResume).not.toHaveBeenCalled();
+});
+
 it("does not save the same answer twice when the model fails after the fact was saved", async () => {
   await show();
   api.rewriteLine.mockResolvedValueOnce({ ok: true, data: { needs_user_clarification: true, clarification_question: "چند گزارش در ماه؟" } });
@@ -265,6 +334,25 @@ it("does not steal focus from a different input while waiting for a rewrite", as
   expect(screen.getByDisplayValue("گزارش هفتگی")).toBeVisible();
   expect(name()).toHaveFocus();
   expect(screen.queryByText(t("writing"))).toBeNull();
+});
+
+it("retries the same missing translation after an interruption or an empty suggestion", async () => {
+  await show();
+  await act(async () => void fireEvent.click(screen.getByRole("radio", { name: t("en") })));
+  api.translateText.mockRejectedValueOnce(new Error("interrupted"))
+    .mockResolvedValueOnce({ ok: true, data: { translated_text: "   " } })
+    .mockResolvedValueOnce({ ok: true, data: { translated_text: "Sara Rezaei" } });
+  for (const attempt of [1, 2]) {
+    await press(t("translateRest"));
+    expect(api.translateText).toHaveBeenCalledTimes(attempt);
+    expect(said).toHaveBeenLastCalledWith(expect.objectContaining({ title: t("noSuggestion"), tone: "danger" }));
+    expect(screen.queryByRole("group", { name: t("translation") })).toBeNull();
+  }
+  await press(t("translateRest"));
+  expect(api.translateText.mock.calls[2]).toEqual(api.translateText.mock.calls[0]);
+  const proposal = screen.getByRole("group", { name: t("translation") });
+  expect(within(proposal).getByRole("textbox")).toHaveValue("Sara Rezaei");
+  expect(api.saveResume).not.toHaveBeenCalled();
 });
 
 it("keeps an interrupted translation inline and returns to the correct language action", async () => {
