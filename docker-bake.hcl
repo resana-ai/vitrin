@@ -1,3 +1,6 @@
+# Native jobs export each web image by digest before joining the versioned index.
+variable "NATIVE_BY_DIGEST" { default = "false" }
+
 variable "TAG" { default = "dev" }
 variable "REGISTRY" { default = "ghcr.io/resana-ai/vitrin" }
 
@@ -24,5 +27,5 @@ target "api" {
 target "web" {
   inherits = ["_next"]
   args     = { APP = "web" }
-  tags     = ["${REGISTRY}/web:${TAG}"]
+  tags     = NATIVE_BY_DIGEST == "true" ? [] : ["${REGISTRY}/web:${TAG}"]
 }

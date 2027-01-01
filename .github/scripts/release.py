@@ -87,6 +87,43 @@ def bake_command() -> list[str]:
     return [os.environ["BUILDX"], "bake"] if os.getenv("BUILDX") else ["docker", "buildx", "bake"]
 
 
+def bake_attributes(value: str | dict[str, Any]) -> dict[str, Any]:
+    """Read either representation of Buildx attestation and exporter attributes."""
+    if isinstance(value, str):
+        return dict(part.split("=", 1) for part in value.split(","))
+    return value
+
+
+IndexMembers = dict[str, tuple[str, frozenset[str]]]
+
+
+def members(image: str, digest: str, expected: set[str]) -> IndexMembers:
+    """Validate BuildKit's runnable descriptors and their attached attestations."""
+    data = json.loads(read_index(f"{image}@{digest_of(digest)}"))
+    images: dict[str, str] = {}
+    proofs: dict[str, set[str]] = {}
+    for entry in data["manifests"]:
+        platform = entry["platform"]
+        child = digest_of(entry["digest"])
+        if platform["os"] == "linux":
+            arch = platform["architecture"]
+            require(arch in expected and arch not in images, "Unexpected or duplicate platform")
+            images[arch] = child
+        else:
+            meta = entry["annotations"]
+            require(
+                platform["os"] == platform["architecture"] == "unknown"
+                and meta["vnd.docker.reference.type"] == "attestation-manifest",
+                "Unexpected image descriptor",
+            )
+            subject = digest_of(meta["vnd.docker.reference.digest"])
+            proofs.setdefault(subject, set()).add(child)
+    require(set(images) == expected, "Missing platform")
+    require(len(set(images.values())) == len(expected), "Duplicate platform digest")
+    require(set(proofs) == set(images.values()), "Missing or orphaned attestation")
+    return {arch: (child, frozenset(proofs[child])) for arch, child in images.items()}
+
+
 class Release:
     def __init__(self, tag: str, *, preview: bool) -> None:
         self.tag = tag
@@ -121,6 +158,7 @@ class Release:
         self.env = dict(
             os.environ,
             REGISTRY=self.registry,
+            NATIVE_BY_DIGEST="false",
             VERSION=self.version,
             TAG=self.version,
             REVISION=self.sha,
@@ -145,7 +183,7 @@ class Release:
                 "Tag must match the tested commit",
             )
 
-    def bake(self, target: str | None = None) -> list[str]:
+    def bake(self, target: str | None = None, *, by_digest: bool = False) -> list[str]:
         args = [*bake_command(), "--file", "docker-bake.hcl"]
         for name in self.targets if target is None else [target]:
             for key, value in (
@@ -154,15 +192,17 @@ class Release:
                 ("labels.org.opencontainers.image.revision", self.sha),
                 ("labels.org.opencontainers.image.version", self.version),
             ):
-                args += ["--set", f"{name}.{key}={value}"]
+                if key != "tags" or not by_digest:
+                    args += ["--set", f"{name}.{key}={value}"]
         return [*args, "--provenance=mode=max", "--sbom=true"]
 
-    def plan(self) -> None:
+    def plan(self) -> list[str]:
         plan = json.loads(capture(*self.bake(), "--print", env=self.env))
         require(
             set(plan["target"]) == set(self.targets),
             "Release inventory differs from the default Bake group",
         )
+        next_targets: list[str] = []
         for name, target in plan["target"].items():
             expected = f"{self.image(name)}:{self.version}"
             require(
@@ -182,15 +222,124 @@ class Release:
                 dockerfile.is_file() and dockerfile.resolve().is_relative_to(Path.cwd()),
                 f"Missing {dockerfile}",
             )
+            if dockerfile == Path("deploy/docker/next.Dockerfile"):
+                next_targets.append(name)
+        require(bool(next_targets), "Expected a native Next target")
+        output("next_targets", json.dumps(sorted(next_targets), separators=(",", ":")))
         output("targets", json.dumps(self.targets, separators=(",", ":")))
         output("version", self.version)
         output("tag", self.tag)
         output("chart", self.chart)
         output("owner", self.owner)
+        return next_targets
 
-    def publish_image(self, target: str, folder: Path) -> None:
+    def native_bake(self, target: str, arch: str) -> list[str]:
+        return [
+            *self.bake(target, by_digest=True),
+            "--set",
+            f"{target}.platform=linux/{arch}",
+            "--set",
+            f"{target}.output=type=image,name={self.image(target)},push-by-digest=true,"
+            "name-canonical=true,push=true",
+        ]
+
+    def check_native_plan(self, target: str, arch: str) -> None:
+        """Resolve the actual Bake file and fail before writing to a registry."""
+        env = dict(self.env, NATIVE_BY_DIGEST="true")
+        data = capture(*self.native_bake(target, arch), target, "--print", env=env)
+        targets = json.loads(data)["target"]
+        require(set(targets) == {target}, "Unexpected native Bake targets")
+        row = targets[target]
+        require(row["platforms"] == [f"linux/{arch}"], "Wrong native platform")
+        require(not row.get("tags"), "A native build must not publish tags")
+        require(row["dockerfile"] == "deploy/docker/next.Dockerfile", "Expected Next Dockerfile")
+        labels = row["labels"]
+        require(labels["org.opencontainers.image.source"] == self.source, "Wrong native source")
+        require(labels["org.opencontainers.image.revision"] == self.sha, "Wrong native commit")
+        require(labels["org.opencontainers.image.version"] == self.version, "Wrong native version")
+        outputs = row["output"]
+        require(len(outputs) == 1, "Expected one digest export")
+        dest = bake_attributes(outputs[0])
+        flags = ("push", "push-by-digest", "name-canonical")
+        require(
+            dest.get("type") == "image"
+            and dest.get("name") == self.image(target)
+            and all(str(dest.get(k)).lower() == "true" for k in flags),
+            "Expected a digest-only export to the release repository",
+        )
+        proofs = {item["type"]: item for item in map(bake_attributes, row["attest"])}
+        require(
+            "sbom" in proofs and proofs.get("provenance", {}).get("mode") == "max",
+            "Expected SPDX and full provenance in the native build",
+        )
+        for proof in proofs.values():
+            require(str(proof.get("disabled", False)).lower() != "true", "Disabled attestation")
+
+    def native(self, target: str, arch: str, folder: Path) -> None:
         self.verify_checkout()
-        self.plan()
+        require(target in self.plan(), "Choose a Next image")
+        machine = {"amd64": "x86_64", "arm64": "aarch64"}
+        require(arch in machine and os.uname().machine == machine[arch], "Expected native runner")
+        self.check_native_plan(target, arch)
+        image = self.image(target)
+        with tempfile.TemporaryDirectory() as td:
+            metadata = Path(td) / "metadata.json"
+            args = [*self.native_bake(target, arch), "--metadata-file", str(metadata), target]
+            subprocess.run(  # noqa: S603 - checked Bake target, no shell
+                args, check=True, env=dict(self.env, NATIVE_BY_DIGEST="true")
+            )
+            digest = digest_of(json.loads(metadata.read_text())[target]["containerimage.digest"])
+        members(image, digest, {arch})
+        record = {**self.record(target, digest), "arch": arch}
+        write_json(folder / f"{target}-{arch}.json", record)
+        output("reference", f"{image}@{digest}")
+
+    def _merge_native(self, target: str, parts: Path) -> str:
+        """Assemble the two immutable per-platform indexes, including their attestations."""
+        image = self.image(target)
+        arches = ("amd64", "arm64")
+        require(
+            {p.name for p in parts.iterdir()} == {f"{target}-{arch}.json" for arch in arches},
+            "Expected exactly two platform receipts",
+        )
+        sources: list[str] = []
+        expected: IndexMembers = {}
+        for arch in arches:
+            path = parts / f"{target}-{arch}.json"
+            require(path.is_file() and not path.is_symlink(), "Invalid platform receipt")
+            row = json.loads(path.read_text())
+            digest = digest_of(row["digest"])
+            require(row == {**self.record(target, digest), "arch": arch}, "Receipt mismatch")
+            expected.update(members(image, digest, {arch}))
+            predicates: set[str] = set()
+            for proof in expected[arch][1]:
+                manifest = json.loads(read_index(f"{image}@{proof}"))
+                for layer in manifest["layers"]:
+                    if layer["mediaType"] == "application/vnd.in-toto+json":
+                        predicates.add(layer["annotations"]["in-toto.io/predicate-type"])
+            require("https://spdx.dev/Document" in predicates, "Missing SPDX attestation")
+            slsa = {"https://slsa.dev/provenance/v0.2", "https://slsa.dev/provenance/v1"}
+            require(bool(predicates & slsa), "Missing build provenance")
+            sources.append(f"{image}@{digest}")
+        with tempfile.TemporaryDirectory() as td:
+            metadata = Path(td) / "index.json"
+            capture(
+                "docker",
+                "buildx",
+                "imagetools",
+                "create",
+                "--metadata-file",
+                str(metadata),
+                "--tag",
+                f"{image}:{self.version}",
+                *sources,
+            )
+            index = json.loads(metadata.read_text())["containerimage.descriptor"]
+            digest = digest_of(index["digest"])
+        require(members(image, digest, set(arches)) == expected, "Registry changed index members")
+        return digest
+
+    def _build_image(self, target: str) -> str:
         image = self.image(target)
         with tempfile.TemporaryDirectory() as td:
             metadata = Path(td) / "metadata.json"
@@ -208,6 +357,16 @@ class Release:
             if item.get("platform", {}).get("os") == "linux"
         }
         require({"amd64", "arm64"} <= platforms, "Registry is missing a required architecture")
+        return digest
+
+    def publish_image(self, target: str, folder: Path, parts: Path) -> None:
+        self.verify_checkout()
+        native = self.plan()
+        image = self.image(target)
+        if target in native:
+            digest = self._merge_native(target, parts)
+        else:
+            digest = self._build_image(target)
         write_json(folder / f"{target}.json", self.record(target, digest))
         output("image", image)
         output("digest", digest)
@@ -418,7 +577,8 @@ class Release:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["preview", "plan", "build", "package"])
+    parser.add_argument("action", choices=["preview", "plan", "native", "build", "package"])
+    parser.add_argument("--arch", choices=["amd64", "arm64"])
     parser.add_argument("--target")
     parser.add_argument("--out", type=Path, default=Path("dist"))
     parser.add_argument("--receipts", type=Path, default=Path("receipts"))
@@ -428,12 +588,19 @@ def main() -> None:
     if not preview:
         job.verify_checkout()
     if args.action in {"plan", "preview"}:
-        job.plan()
+        next_targets = job.plan()
+        if preview:
+            for target in next_targets:
+                for arch in ("amd64", "arm64"):
+                    job.check_native_plan(target, arch)
     if args.action != "plan":
         args.out.mkdir(parents=True, exist_ok=True)
+    if args.action == "native":
+        require(bool(args.target) and bool(args.arch), "Choose a target and architecture")
+        job.native(args.target, args.arch, args.out)
     if args.action == "build":
         require(bool(args.target), "Choose a target")
-        job.publish_image(args.target, args.out)
+        job.publish_image(args.target, args.out, args.receipts)
     if args.action in {"package", "preview"}:
         job.package(args.out, args.receipts)
 
