@@ -2,7 +2,7 @@ import { fireEvent, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { FactForm } from "@/app/[locale]/(app)/facts/fact-form";
 import { factTitle } from "@/lib/facts";
-import { changeFact } from "@/lib/mutations";
+import { addFact, changeFact } from "@/lib/mutations";
 import type { Fact } from "@/lib/types";
 import { renderUI } from "@/test/intl";
 
@@ -57,5 +57,49 @@ it("clears a translated description without deleting the other language or copyi
   expect(await changeFact(new FormData(form))).toMatchObject({ ok: true });
   expect(fixture.call).toHaveBeenCalledWith("PATCH", "/v1/facts/sample_1", {
     body: { payload: { ...original, description: { en: payload.description.en } } },
+  });
+});
+
+it.each(["en", "fa"] as const)("preserves imported dates and fields the %s editor cannot represent", async (locale) => {
+  fixture.locale = locale;
+  fixture.call.mockReset().mockResolvedValue({ response: { ok: true, status: 200 } });
+  const imported = {
+    ...payload,
+    company: { name: "Atlas", division: "Books" },
+    description: "Editing\r\nFact checking",
+    start_date: locale === "en" ? "June 1, 2024" : "خرداد ۱۴۰۳",
+    end_date: 2025,
+  };
+  renderUI(<FactForm fact={{ ...fact, payload: imported }} name={payload.title[locale]} />, locale);
+  fireEvent.click(screen.getByRole("button"));
+  const form = (await screen.findByRole("dialog")).querySelector("form")!;
+  expect(form.querySelector("input[name=company]")).toHaveValue("");
+  expect(form.querySelector("input[name=start_date]")).toHaveValue(imported.start_date);
+  const title = locale === "en" ? "Editor" : "دبیر";
+  fireEvent.change(form.querySelector("input[name=title]")!, { target: { value: title } });
+  expect(await changeFact(new FormData(form))).toMatchObject({ ok: true });
+  expect(fixture.call).toHaveBeenCalledWith("PATCH", "/v1/facts/sample_1", {
+    body: { payload: { ...imported, title: { ...imported.title, [locale]: title } } },
+  });
+});
+
+it("normalizes only date digits when creating a fact and changing a written date", async () => {
+  fixture.locale = "fa";
+  fixture.call.mockReset().mockResolvedValue({ response: { ok: true, status: 200 } });
+  const input = new FormData();
+  input.set("type", "employment");
+  input.set("title", "Copy editor");
+  input.set("start_date", "٢٠٢٤-۰۶");
+  input.set("end_date", "June ۱, ۲۰۲۵");
+  expect(await addFact(input)).toMatchObject({ ok: true });
+  const stored = { title: "Copy editor", start_date: "2024-06", end_date: "June 1, 2025" };
+  expect(fixture.call).toHaveBeenCalledWith("POST", "/v1/facts", { body: { type: "employment", payload: stored } });
+  input.set("id", fact.id);
+  input.set("fact_locale", "fa");
+  input.set("payload", JSON.stringify(stored));
+  input.set("end_date", "شهریور ۱۴۰۴");
+  expect(await changeFact(input)).toMatchObject({ ok: true });
+  expect(fixture.call).toHaveBeenLastCalledWith("PATCH", "/v1/facts/sample_1", {
+    body: { payload: { ...stored, end_date: "شهریور 1404" } },
   });
 });

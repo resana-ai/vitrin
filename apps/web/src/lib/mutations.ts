@@ -218,7 +218,7 @@ function payloadOf(form: FormData, type: FactType) {
   const payload: Record<string, string> = {};
   for (const name of FACT_FIELDS[type]) {
     const value = text(form, name);
-    if (value) payload[name] = name.endsWith("_date") ? latin(value) : value;
+    if (value) payload[name] = name.endsWith("_date") ? value.replace(/[۰-۹٠-٩]/gu, latin) : value;
   }
   return payload;
 }
@@ -242,10 +242,13 @@ export async function changeFact(form: FormData): Promise<ActionResult> {
   for (const name of FACT_FIELDS[type]) {
     if (!form.has(name)) continue;
     const prior = kept[name];
+    // Compare what the input could show, before normalizing digits or replacing an
+    // imported value. A blank control can represent a field this editor cannot display.
+    const shown = said(prior, locale);
+    const initial = name === "description" || name === "text" ? shown.replace(/\r\n?/g, "\n") : shown.replace(/[\r\n]/g, "");
+    if ((text(form, name) ?? "").replace(/\r\n?/g, "\n") === initial.trim()) continue;
     const value = edits[name];
     if (prior && typeof prior === "object" && ("fa" in prior || "en" in prior)) {
-      // An unchanged fallback is still the other language's text.
-      if ((text(form, name) ?? "") === said(prior, locale).trim()) continue;
       const translations: Record<string, unknown> = { ...prior };
       if (value) translations[locale] = value;
       else delete translations[locale];
