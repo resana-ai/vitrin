@@ -6,14 +6,19 @@ import { NativeSelect } from "@resana/ui/select";
 import { FilterX, Search } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useState, useTransition } from "react";
+import { useLayoutEffect, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter } from "@/i18n/navigation";
-import { useDebounced } from "./action-form";
 
 export interface FilterSelect {
   name: string;
   label: string;
   options: { value: string; label: string }[];
+}
+
+interface Draft {
+  base: string;
+  query: string;
+  sent: string[];
 }
 
 /**
@@ -26,31 +31,62 @@ export function FilterBar({ search, selects = [] }: { search?: string; selects?:
   const pathname = usePathname();
   const router = useRouter();
   const [pending, start] = useTransition();
-  const [q, setQ] = useState(params.get("q") ?? "");
-  const debounced = useDebounced(q, 350);
+  const current = params.toString();
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const timer = useRef<number | undefined>(undefined);
 
-  const push = (changes: Record<string, string>) => {
-    const next = new URLSearchParams(params.toString());
+  // History and links replace the draft. An older response to our own navigation
+  // can arrive while the person is already entering the next search.
+  if (draft && draft.base !== current) {
+    const index = draft.sent.indexOf(current);
+    setDraft(
+      index < 0 || current === draft.query
+        ? null
+        : { base: current, query: draft.query, sent: draft.sent.slice(index + 1) },
+    );
+  }
+  const filters = new URLSearchParams(draft?.query ?? current);
+
+  // Next can hide the list in an Activity without discarding its state.
+  // Only input events schedule writes, never mounting or revealing the page.
+  useLayoutEffect(
+    () => () => {
+      window.clearTimeout(timer.current);
+      setDraft(null);
+    },
+    [pathname],
+  );
+  useLayoutEffect(() => {
+    if (!draft) window.clearTimeout(timer.current);
+  }, [draft]);
+
+  const push = (changes: Record<string, string>, delay = false) => {
+    window.clearTimeout(timer.current);
+    const next = new URLSearchParams(filters);
     for (const [key, value] of Object.entries(changes)) {
       if (value) next.set(key, value);
       else next.delete(key);
     }
+    const sent = draft?.sent ?? [];
+    if (delay && !sent.length && (next.get("q") ?? "") === (params.get("q") ?? "")) {
+      setDraft(null);
+      return;
+    }
     next.delete("cursor");
     const query = next.toString();
-    start(() => router.replace(`${pathname}${query ? `?${query}` : ""}` as never, { scroll: false }));
+    setDraft({ base: current, query, sent });
+    const commit = () => {
+      setDraft((edit) => edit && { ...edit, sent: [...edit.sent, query] });
+      start(() => router.replace(`${pathname}${query ? `?${query}` : ""}` as never, { scroll: false }));
+    };
+    if (delay) timer.current = window.setTimeout(commit, 350);
+    else commit();
   };
 
   const names = [...(search === undefined ? [] : ["q"]), ...selects.map((select) => select.name)];
   const clear = () => {
-    setQ("");
     push(Object.fromEntries(names.map((name) => [name, ""])));
   };
-
-  useEffect(() => {
-    if ((params.get("q") ?? "") !== debounced) push({ q: debounced });
-    // only the debounced text drives this effect
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debounced]);
 
   return (
     <div role="search" aria-busy={pending} className="mb-4 flex flex-wrap items-center gap-2">
@@ -62,8 +98,8 @@ export function FilterBar({ search, selects = [] }: { search?: string; selects?:
           />
           <Input
             type="search"
-            value={q}
-            onChange={(event) => setQ(event.target.value)}
+            value={filters.get("q") ?? ""}
+            onChange={(event) => push({ q: event.target.value }, true)}
             placeholder={search}
             aria-label={search || t("search")}
             className="ps-9"
@@ -74,7 +110,7 @@ export function FilterBar({ search, selects = [] }: { search?: string; selects?:
         <NativeSelect
           key={select.name}
           aria-label={select.label}
-          value={params.get(select.name) ?? ""}
+          value={filters.get(select.name) ?? ""}
           onChange={(event) => push({ [select.name]: event.target.value })}
           className="min-w-40"
         >
@@ -86,7 +122,7 @@ export function FilterBar({ search, selects = [] }: { search?: string; selects?:
           ))}
         </NativeSelect>
       ))}
-      {names.some((name) => params.get(name)) ? (
+      {names.some((name) => filters.get(name)) ? (
         <Button variant="ghost" size="sm" onClick={clear}>
           <FilterX aria-hidden /> {t("clearFilters")}
         </Button>
