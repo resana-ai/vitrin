@@ -1,7 +1,7 @@
 "use client";
 
 import { Monitor, Moon, Sun } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Button } from "./button";
 import {
   DropdownMenu,
@@ -31,15 +31,17 @@ function apply(pref: ThemePreference) {
 /** Light / dark / system menu. Remembers the choice in a cookie so the server renders it next time. */
 export function ThemeToggle({ initial = "dark" }: { initial?: ThemePreference }) {
   const { t } = useUI();
-  const [pref, setPref] = useState<ThemePreference>(initial);
-
-  useEffect(() => {
-    const value = document.cookie
-      .split("; ")
-      .find((item) => item.startsWith(THEME_COOKIE + "="))
-      ?.split("=")[1];
-    if (value === "system" || value === "dark" || value === "light") setPref(value);
-  }, []);
+  const saved = useSyncExternalStore(
+    () => () => {},
+    () =>
+      document.cookie
+        .split("; ")
+        .find((pair) => pair.startsWith(THEME_COOKIE + "="))
+        ?.split("=")[1],
+    () => undefined,
+  );
+  const [choice, setPref] = useState<ThemePreference>();
+  const pref = choice ?? (saved === "light" || saved === "dark" || saved === "system" ? saved : initial);
 
   useEffect(() => {
     if (pref !== "system") return;
@@ -57,7 +59,22 @@ export function ThemeToggle({ initial = "dark" }: { initial?: ThemePreference })
           <Icon />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent>
+      <DropdownMenuContent
+        onCloseAutoFocus={(event) => {
+          // The exit animation can outlast the next tap. Keep the newly focused control.
+          const menu = event.target;
+          if (!(menu instanceof HTMLElement)) return;
+          const { activeElement, body, documentElement } = menu.ownerDocument;
+          if (
+            activeElement &&
+            activeElement !== body &&
+            activeElement !== documentElement &&
+            !menu.contains(activeElement)
+          ) {
+            event.preventDefault();
+          }
+        }}
+      >
         <DropdownMenuRadioGroup
           value={pref}
           onValueChange={(value) => {

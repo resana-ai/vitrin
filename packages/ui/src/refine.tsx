@@ -5,7 +5,7 @@
  * changed word, and accepts or drops the proposal. Nothing is replaced before that, and the text
  * they had stays one click away.
  */
-import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 
 import { failureReason, readReason, STOP_TEXT, type StopReason } from "./agent-stop";
 
@@ -240,7 +240,8 @@ export function RefineText({
     setView(next);
   };
 
-  useEffect(() => {
+  // Complete the handoff before another action can replace the focused review.
+  useLayoutEffect(() => {
     const area = panel.current;
     if (!area || document.activeElement !== area || view.at === "busy") return;
     const selector = view.at === "result" ? "[data-refine-review]"
