@@ -20,10 +20,12 @@ fi
 
 start() {
   local opts=(--env ENVIRONMENT=production)
-  local url="https://$COMPONENT.vaght.example.invalid"
+  local url="https://vitrin.example.invalid"
   SESSION_SECRET=$(openssl rand -hex 32)
   export SESSION_SECRET
   opts+=(--env "APP_URL=$url" --env SESSION_SECRET)
+  # Satisfy the product startup contract without contacting a provider.
+  opts+=(--env OIDC_ISSUER=https://core.example.invalid --env API_INTERNAL_URL=https://api.example.invalid)
   docker run -d --pull=never --network none --platform "linux/$ARCH" "${opts[@]}" "$image"
 }
 container=$(start)
