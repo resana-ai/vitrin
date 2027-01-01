@@ -96,19 +96,20 @@ export default async function ImportReview({ params }: RecordProps) {
               <h2 className="border-b border-line p-4 font-semibold sm:px-6">{facts(`types.${type}`)}</h2>
               <ul className="divide-y divide-line">
                 {items.map((fact) => {
-                  const [from, to] = factDates(fact).map(f.month);
+                  const [from, to] = factDates(fact, f.locale).map(f.month);
+                  const note = factNote(fact, f.locale);
                   return (
                     <li key={fact.id}>
                       <label className="flex cursor-pointer gap-3 p-4 hover:bg-surface-2 sm:px-6">
                         {open ? <input type="checkbox" name="fact_id" value={fact.id} defaultChecked={(fact.confidence ?? 0) >= 0.9} className="mt-1 size-4 shrink-0 accent-current" /> : null}
                         <span className="min-w-0 flex-1">
                           <span className="block font-medium [overflow-wrap:anywhere]">
-                            <bdi>{factTitle(fact, f.locale === "fa" ? "، " : ", ")}</bdi>
+                            <bdi>{factTitle(fact, f.locale)}</bdi>
                           </span>
                           {from || to ? <span className="block text-sm text-muted">{[from, to].filter(Boolean).join(" – ")}</span> : null}
-                          {factNote(fact) ? (
+                          {note ? (
                             <span dir="auto" className="block text-sm text-muted">
-                              {factNote(fact)}
+                              {note}
                             </span>
                           ) : null}
                         </span>

@@ -107,8 +107,9 @@ export default async function FactsPage({ params, searchParams }: PageProps) {
                 <h2 className="border-b border-line px-4 py-3 font-semibold sm:px-6">{t(`types.${type}`)}</h2>
                 <ul className="divide-y divide-line">
                   {items.map((fact) => {
-                    const name = factTitle(fact, f.locale === "fa" ? "، " : ", ");
-                    const [from, to] = factDates(fact).map(f.month);
+                    const name = factTitle(fact, f.locale);
+                    const note = factNote(fact, f.locale);
+                    const [from, to] = factDates(fact, f.locale).map(f.month);
                     return (
                       <li key={fact.id} id={`record-${fact.id}`} className="scroll-mt-24 target:ring-2 target:ring-inset target:ring-current flex flex-wrap items-center gap-3 px-4 py-3 sm:px-6">
                         <div className="min-w-0 flex-1 basis-56">
@@ -116,9 +117,9 @@ export default async function FactsPage({ params, searchParams }: PageProps) {
                             <bdi>{name}</bdi>
                           </p>
                           {from || to ? <p className="text-sm text-muted">{[from, to].filter(Boolean).join(" – ")}</p> : null}
-                          {factNote(fact) ? (
+                          {note ? (
                             <p dir="auto" className="text-sm text-muted">
-                              {factNote(fact)}
+                              {note}
                             </p>
                           ) : null}
                         </div>

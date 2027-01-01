@@ -1,5 +1,5 @@
 import type { Fact } from "./types";
-import { said } from "./resume";
+import { said, type Lang } from "./resume";
 
 /** What the form asks for each kind of fact, in the order it is shown. */
 export const FACT_FIELDS = {
@@ -17,18 +17,18 @@ export type FactType = keyof typeof FACT_FIELDS;
 export const FACT_TYPES = Object.keys(FACT_FIELDS) as FactType[];
 export const factFields = (type: string): readonly string[] => FACT_FIELDS[type as FactType] ?? ["name"];
 
-const value = (fact: Pick<Fact, "payload">, key: string) => said(fact.payload[key], "fa").trim();
+const value = (fact: Pick<Fact, "payload">, key: string, lang: Lang) => said(fact.payload[key], lang).trim();
 
 /** One line that names a fact: "مهندس نرم‌افزار، پرداخت نمونه". */
-export function factTitle(fact: Pick<Fact, "type" | "payload">, comma = "، "): string {
-  const named = ["title", "degree", "field_of_study", "name", "value", "text", "company", "institution", "issuer"].map((key) => value(fact, key));
-  return [...new Set(named.filter(Boolean))].slice(0, 3).join(comma);
+export function factTitle(fact: Pick<Fact, "type" | "payload">, lang: Lang = "fa"): string {
+  const named = ["title", "degree", "field_of_study", "name", "value", "text", "company", "institution", "issuer"].map((key) => value(fact, key, lang));
+  return [...new Set(named.filter(Boolean))].slice(0, 3).join(lang === "fa" ? "، " : ", ");
 }
 
 /** What stands under it: the description and the lines of a job. */
-export function factNote(fact: Pick<Fact, "payload">): string {
-  const lines = Array.isArray(fact.payload.highlights) ? fact.payload.highlights.map((line) => said(line, "fa")) : [];
-  return [value(fact, "description"), ...lines].filter(Boolean).join(" ");
+export function factNote(fact: Pick<Fact, "payload">, lang: Lang = "fa"): string {
+  const lines = Array.isArray(fact.payload.highlights) ? fact.payload.highlights.map((line) => said(line, lang)) : [];
+  return [value(fact, "description", lang), ...lines].filter(Boolean).join(" ");
 }
 
-export const factDates = (fact: Pick<Fact, "payload">) => [value(fact, "start_date"), value(fact, "end_date")] as const;
+export const factDates = (fact: Pick<Fact, "payload">, lang: Lang = "fa") => [value(fact, "start_date", lang), value(fact, "end_date", lang)] as const;

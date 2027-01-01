@@ -3,7 +3,7 @@
 import { Button } from "@resana/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@resana/ui/dialog";
 import { Pencil, Plus, Save } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { ActionForm, SubmitButton } from "@/components/action-form";
 import { AreaField, SelectField, TextField } from "@/components/form-field";
@@ -16,6 +16,7 @@ const REQUIRED = new Set(["title", "name", "text", "degree"]);
 
 /** Adds a fact, or changes the one it is given. */
 export function FactForm({ fact, name }: { fact?: Fact; name?: string }) {
+  const locale = useLocale() === "en" ? "en" : "fa";
   const t = useTranslations("facts");
   const common = useTranslations("common");
   const [open, setOpen] = useState(false);
@@ -42,6 +43,7 @@ export function FactForm({ fact, name }: { fact?: Fact; name?: string }) {
             <>
               <input type="hidden" name="id" value={fact.id} />
               <input type="hidden" name="type" value={fact.type} />
+              <input type="hidden" name="fact_locale" value={locale} />
               <input type="hidden" name="payload" value={JSON.stringify(fact.payload)} />
             </>
           ) : (
@@ -49,7 +51,7 @@ export function FactForm({ fact, name }: { fact?: Fact; name?: string }) {
           )}
           <div key={type} className="grid gap-4 sm:grid-cols-2">
             {factFields(type).map((field) => {
-              const value = said(fact?.payload[field], "fa");
+              const value = said(fact?.payload[field], locale);
               return field === "description" || field === "text" ? (
                 <AreaField key={field} name={field} label={t(`fields.${field}`)} defaultValue={value} rows={3} required={REQUIRED.has(field)} className="sm:col-span-2" />
               ) : (

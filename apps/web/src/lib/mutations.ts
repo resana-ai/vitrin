@@ -12,7 +12,7 @@ import { ORG_COOKIE } from "./constants";
 import { env } from "./env";
 import { FACT_FIELDS, type FactType } from "./facts";
 import { int, latin, safeId } from "./form";
-import type { Content, Lang, PatchStep } from "./resume";
+import { said, type Content, type Lang, type PatchStep } from "./resume";
 import { type Choice, resumeChoices } from "./resumes";
 import { getMe } from "./session";
 import { passCookie, sharePass } from "./share-pass";
@@ -237,8 +237,24 @@ export async function addFact(form: FormData): Promise<ActionResult> {
 export async function changeFact(form: FormData): Promise<ActionResult> {
   const kept = JSON.parse(text(form, "payload") ?? "{}") as Record<string, unknown>;
   const type = factType(form);
-  for (const name of FACT_FIELDS[type]) delete kept[name];
-  return send("PATCH", `/v1/facts/${pathId(form, "id")}`, { payload: { ...kept, ...payloadOf(form, type) } });
+  const locale = lang(form, "fact_locale");
+  const edits = payloadOf(form, type);
+  for (const name of FACT_FIELDS[type]) {
+    if (!form.has(name)) continue;
+    const prior = kept[name];
+    const value = edits[name];
+    if (prior && typeof prior === "object" && ("fa" in prior || "en" in prior)) {
+      // An unchanged fallback is still the other language's text.
+      if ((text(form, name) ?? "") === said(prior, locale).trim()) continue;
+      const translations: Record<string, unknown> = { ...prior };
+      if (value) translations[locale] = value;
+      else delete translations[locale];
+      if (Object.keys(translations).length) kept[name] = translations;
+      else delete kept[name];
+    } else if (value) kept[name] = value;
+    else delete kept[name];
+  }
+  return send("PATCH", `/v1/facts/${pathId(form, "id")}`, { payload: kept });
 }
 
 export async function confirmFact(form: FormData): Promise<ActionResult> {
